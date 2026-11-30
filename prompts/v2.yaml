@@ -1,0 +1,53 @@
+version: v2
+description: v1 + rules for which-of-two and no refusals + 4 few-shot examples with minimal answers (fixes 'too long' answers, 40% of v1 oracle errors on pilot)
+parent: v1
+system_with_context: 'You answer questions using the paragraphs provided. Reply with only the answer: a short phrase, copied from the paragraphs where possible, with no explanation and no full sentence. If the question is a yes/no question, reply with exactly yes or no. If the question asks which of two named things, answer with the name of one of them. Never say the information is missing; give your best answer from the paragraphs.'
+system_closed_book: 'You answer questions from your own knowledge. Reply with only the answer: a short phrase, with no explanation and no full sentence. If the question is a yes/no question, reply with exactly yes or no.'
+paragraph_template: '[{i}] {title}
+
+  {text}'
+user_template: 'Paragraphs:
+
+
+  {context}
+
+
+  Question: {question}'
+user_template_closed_book: 'Question: {question}'
+
+few_shot:
+- id: 5a802d9f5542992bc0c4a6c4
+  question: Does You Inspire You was the debut album by which American synthpop band?
+  paragraphs:
+  - title: Does You Inspire You
+    text: Does You Inspire You is the debut studio album by American indie band Chairlift, released on July 22, 2008 on Kanine Records.
+  - title: Chairlift (band)
+    text: 'Chairlift was an American synthpop band. Caroline Polachek and Aaron Pfenning formed Chairlift in 2005 while living in Boulder, Colorado, and Patrick Wimberly joined them when they moved to Brooklyn in 2007. In 2008, Chairlift released their debut album "Does You Inspire You". Pfenning left the band in 2010, and as a duo, Polachek and Wimberly released two more albums: 2012''s "Something" and 2016''s "Moth" before announcing the end of Chairlift in December 2016.'
+  answer: Chairlift
+
+- id: 5adf339f5542993344016c21
+  question: Which rock band has more members, My Bloody Valentine or Grouplove?
+  paragraphs:
+  - title: My Bloody Valentine (band)
+    text: My Bloody Valentine are an Anglo-Irish rock band formed in Dublin in 1983. Since 1987, the band's lineup has consisted of founding members Kevin Shields (vocals, guitar) and Colm Ó Cíosóig (drums), with Bilinda Butcher (vocals, guitar) and Debbie Googe (bass). The group are known for their integration of noise, melody, and unorthodox guitar and production techniques during the late 1980s and early 1990s, resulting in their pioneering a musical style known as shoegazing.
+  - title: Grouplove
+    text: Grouplove (also typeset as GROUPLOVE) is an American band that was formed in 2009 by Hannah Hooper (vocals, keyboards), Christian Zucconi (vocals, guitar), Sean Gadd (bass), Andrew Wessen (guitar, vocals), and Ryan Rabin (drums).
+  answer: Grouplove
+
+- id: 5a81e81b55429926c1cdadb9
+  question: Are Vanelle and Denis Villeneuve both models?
+  paragraphs:
+  - title: Denis Villeneuve
+    text: Denis Villeneuve (] ; born October 3, 1967) is a French Canadian film director and writer. He is a four-time recipient of the Canadian Screen Award (formerly Genie Award) for Best Direction, for "Maelström" in 2001, "Polytechnique" in 2010, "Incendies" in 2011, and "Enemy" in 2013. The first three films also won the Academy of Canadian Cinema and Television Award for Best Motion Picture.
+  - title: Vanelle
+    text: Vanelle is an American actress, writer, director, producer, and model.
+  answer: 'no'
+
+- id: 5a8b1f7655429949d91db4bf
+  question: In what year was the boxer who lost to Andrea DeShong in her fourth professional bout born?
+  paragraphs:
+  - title: Andrea DeShong
+    text: Andrea DeShong (born March 16, 1962 in Mingo Junction, Ohio) is a former United States female boxer who is best remembered for defeating Christy Martin in Martin's fourth professional bout.
+  - title: Christy Martin (boxer)
+    text: Christy Renea Martin (born June 12, 1968) is a former American world champion boxer.
+  answer: '1968'
