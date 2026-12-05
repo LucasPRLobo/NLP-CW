@@ -1,0 +1,62 @@
+{
+  "key_rules": "retrieval/graph.py (keys v2)",
+  "n_bridge": 800,
+  "n_bridge_both_now": 384,
+  "variants": {
+    "A_full_base": {
+      "n_main": 385,
+      "edge_recall_gold": 72.7,
+      "edge_recall_any": 75.3,
+      "question_alone": 6.0,
+      "backward_alone": 18.2,
+      "fanout_mean": 332.2,
+      "fanout_median": 325.0,
+      "fanout_p95": 518.3999999999999,
+      "bridge_both10_ceiling": 84.2
+    },
+    "B_full_base_comma": {
+      "n_main": 385,
+      "edge_recall_gold": 75.1,
+      "edge_recall_any": 77.4,
+      "question_alone": 6.2,
+      "backward_alone": 18.2,
+      "fanout_mean": 405.6,
+      "fanout_median": 400.0,
+      "fanout_p95": 643.3999999999996,
+      "bridge_both10_ceiling": 85.2
+    },
+    "C_plus_question": {
+      "n_main": 385,
+      "edge_recall_gold": 75.1,
+      "edge_recall_any": 80.0,
+      "question_alone": 6.2,
+      "backward_alone": 18.2,
+      "fanout_mean": 407.5,
+      "fanout_median": 403.0,
+      "fanout_p95": 644.3999999999996,
+      "bridge_both10_ceiling": 86.5
+    },
+    "D_plus_backward_cap250": {
+      "n_main": 385,
+      "edge_recall_gold": 75.1,
+      "edge_recall_any": 87.5,
+      "question_alone": 6.2,
+      "backward_alone": 17.9,
+      "fanout_mean": 432.1,
+      "fanout_median": 431.0,
+      "fanout_p95": 671.5999999999999,
+      "bridge_both10_ceiling": 90.1
+    },
+    "E_plus_backward_nocap": {
+      "n_main": 385,
+      "edge_recall_gold": 75.1,
+      "edge_recall_any": 87.8,
+      "question_alone": 6.2,
+      "backward_alone": 18.2,
+      "fanout_mean": 450.8,
+      "fanout_median": 433.0,
+      "fanout_p95": 714.3999999999999,
+      "bridge_both10_ceiling": 90.2
+    }
+  }
+}
