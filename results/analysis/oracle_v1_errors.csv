@@ -1,0 +1,86 @@
+id,type,pred,gold,em,f1,precision,recall,question
+5abd94d55542992ac4f382d5,bridge,"February 24, 1955",Steve Jobs,0.0,0.0,0.0,0.0,"Susan Barnes cofound NeXT Compiter, Inc. with an entrepreneur born in which year ?"
+5a7cc7fb5542990527d55529,bridge,"about 618,000","618,000",0.0,0.6666666666666666,0.5,1.0,What is the population size of the place where Shane O'Neill refused to help the English against the Scottish settlers?
+5a83f1b255429933447460c0,bridge,the creation of man and woman,his birth,0.0,0.0,0.0,0.0,"The Kesh temple hymn, one of the oldest surviving literature in the world, describes what aspect of life regarding Acgi?"
+5ae64f7b55429929b0807b2b,bridge,never crowned,crowned,0.0,0.6666666666666666,0.5,1.0,The last descendant of the leader of the Anglo-Saxon settlement of Britain was never what?
+5a82338f55429903bc27ba42,comparison,"film and television writer, director and producer, film director and screen writer",director,0.0,0.15384615384615385,0.08333333333333333,1.0,Danny Cannon and Juan Antonio Bardem are both what?
+5a863eaf5542991e771815d6,bridge,a study of human choice and action,praxeology,0.0,0.0,0.0,0.0,What work is the keynote speaker at the Future of Freedom Conference in 1969 known for?
+5add26c7554299473435387e,comparison,Canistrum is a genus of the botanical family Bromeliaceae,Canistrum,0.0,0.25,0.14285714285714285,1.0,"Of Fir and Canistrum, which is of the botanical family Bromeliaceae?"
+5ac3e2595542991943173890,bridge,"crime comedy, war drama",drama,0.0,0.4,0.25,1.0,What genre does Dexter Fletcher and Band of Brothershave in common?
+5ab6669555429954757d3286,comparison,around the world,Schweppes,0.0,0.0,0.0,0.0,"Which beverage is sold in more countries, Schweppes or Lilt?"
+5aba5ae2554299232ef4a2aa,bridge,the 12th and 13th centuries,9th and 15th centuries,0.0,0.5,0.5,0.5,Guelphs and Ghibellines supported the Pope during which time frame?
+5a8ddb5355429917b4a5bcd4,bridge,Cockburn Power Station,Cockburn Power Station (CKB),0.0,0.8571428571428571,1.0,0.75,What power station commissioned in 2003 is located in the western third of Australia?
+5a75f6fb55429976ec32bcc7,bridge,Remember Ronald Ryan,Ronald Joseph Ryan,0.0,0.6666666666666666,0.6666666666666666,0.6666666666666666,Barry Dickins wrote a film about the last person executed in Australia named what?
+5abcfa3e554299114383a1a7,comparison,no,Me Naiset,0.0,0.0,0.0,0.0,"Which magazine, Me Naiset or Peg's Paper still publishes magazines today?"
+5ae3376555429928c4239689,bridge,"No band is responsible for bolstering Quiet Riot's hit ""Mental Health",Slade,0.0,0.0,0.0,0.0,"What British rock band is responsible for bolstering Quiet Riot's hit ""Mental Health?"""
+5a89c06e5542992e4fca83ba,comparison,"1,169,000",Xiangcheng,0.0,0.0,0.0,0.0,"Which has more people, Tumen, Jilin or Xiangcheng City?"
+5a7be62955429907fabeef3e,bridge,Panem,Panem in North America,0.0,0.4,1.0,0.25,Where does the novel Mockinjay by Suzanne Collins take place?
+5a8324d55542990548d0b187,bridge,DC Universe Animated Original Movies,DC,0.0,0.33333333333333337,0.2,1.0,"Which famous comic book movie universe features the voice of an Irish-American actor who previously did work on ""Agents of S.H.I.E.L.D""?"
+5abdb21255429965af743dd5,bridge,the Philadelphia crime family,Philadelphia Mafia,0.0,0.4,0.3333333333333333,0.5,Frank Monte was a member of what criminal organization?
+5abd1a6755429924427fcef6,bridge,Croatian Sports Centre in Gepps Cross,Croatian Sports Centre,0.0,0.6666666666666666,0.5,1.0,Where is the home ground of the team that Scott Tunbridge plays on?
+5a790bb355429970f5fffe31,bridge,"Ægir"", the Norse god of the ocean",the Norse god of the ocean,0.0,0.888888888888889,0.8,1.0,What is the river 3 mi north-west of Gainsborough said to take its name from?
+5a8500ab5542997175ce1f55,bridge,Sidney Prescott and Dewey Riley,Neve Campbell,0.0,0.0,0.0,0.0,"Who portrayed the character that teams up with Gale Weathers in the ""Scream"" series?"
+5ac0e459554299012d1db651,bridge,Charmed,"""Melrose Place""",0.0,0.0,0.0,0.0,What show included an actress who was also in a show set in modern-day San Francisco?
+5a790f9555429970f5fffe42,bridge,1973–78,from 1973–78,0.0,0.6666666666666666,1.0,0.5,How long did a series of 6 erotic feature films run after being ushered in by the 1965 Danish coming-of-age sex comedy;Sytten?
+5ae634c05542992ae0d16281,bridge,"Anne, Princess Royal","Anne, Princess Royal and Princess of Orange",0.0,0.6,1.0,0.42857142857142855,Who is the mother of Princess Carolina of Orange-Nassau and the daughter of King George II of Great Britain?
+5ab360c355429976abd1bca3,comparison,no,yes,0.0,0.0,0.0,0.0,Were the films Meet the Robinsons and Blackbeard's Ghost both based on novels?
+5ac4ea9055429919431739f9,bridge,Toole,"5,324",0.0,0.0,0.0,0.0,Glacier Wind Farm is located in Glacier county and another county that had a population of what in 2010?
+5a7101ff5542994082a3e4b0,comparison,Binghamton University,National University of Mongolia,0.0,0.3333333333333333,0.5,0.25,"Which university consist of the largest amount of schools and colleges under their namesake, Binghamton University of National University of Mongolia?"
+5a7bdf67554299294a54ab3a,bridge,the 8th episode of the seventh season,Loren Bouchard,0.0,0.0,0.0,0.0,Ex Mach Tina was the 8th episode of the series created by whom?
+5abb7d315542996cc5e4a003,bridge,"September 5, 1992",September 5,0.0,0.8,0.6666666666666666,1.0,The 1992 Pacific hurricane season had a most notable storm of the system that formed on what date?
+5a8558ba5542997175ce1fb9,bridge,French 2CV technology,Citroën,0.0,0.0,0.0,0.0,Which French car manufacturer supplied the technology for the Burton?
+5a85eae75542996432c57124,bridge,Castletown River,Castletown,0.0,0.6666666666666666,0.5,1.0,Kyle Moran was born in the town on what river?
+5ab53fa5554299637185c538,bridge,an American defector,United States Army soldier,0.0,0.0,0.0,0.0,Hitomi Soga married someone formerly what?
+5a8ce9cf55429941ae14df3f,bridge,wallboard,calcium sulfate dihydrate,0.0,0.0,0.0,0.0,What is the main ingredient of the finishing material inside the Dymaxion deployment units?
+5ae6881b5542991bbc97611a,bridge,the assumption of human rationality prevailing in modern economic theory,rationality prevailing in modern economic theory,0.0,0.8,0.6666666666666666,1.0,"Daniel Kahneman introduced Cumulative prospect theory, his findings challenge what assumption?"
+5a86473955429960ec39b65e,bridge,no information provided,8th,0.0,0.0,0.0,0.0,"The Town of Hempstead in New York, United States is in what New York State Senate district?"
+5abeda0e5542993fe9a41d55,bridge,heavy Conestoga wagon,Conestoga wagon,0.0,0.8,0.6666666666666666,1.0,What type of wagon inspired the dominant form of transportation on the improved trail through the Great Appalachian Valley from Pennsylvania to North Carolina?
+5abe45505542991f66106110,bridge,fantasy novel,fantasy,0.0,0.6666666666666666,0.5,1.0,What type of novels are written by the creator of the game Gloom?
+5a8d1fb6554299585d9e37ad,bridge,"specialist school in science, technology and teaching","science, technology and teaching",0.0,0.7272727272727273,0.5714285714285714,1.0,"What type of specialist school is the lead member of the seven academy schools in Lincolnshire, England?"
+5a80dcad55429938b6142220,bridge,Charlie Puth,Paul Walker,0.0,0.0,0.0,0.0," Some Type of Love is the third extended play (EP) by an American singer who which he wrote, co-produced, and performed a song as a tribute to who?"
+5a8cb4df554299653c1aa0ee,bridge,680 acres,680 acre,0.0,0.5,0.5,0.5, Junction Boulevard Line extends into an airport that covers how many acres ?
+5ab266c2554299722f9b4d08,bridge,4–11 August 1934,from 4–11 August 1934,0.0,0.8571428571428571,1.0,0.75,"Wiremu ""Bill"" Whareaitu represented New Zealand in the commonwealth games held on which dates ?"
+5a7d7ec75542997cc2c47458,bridge,Canadian Prime Minister Justin Trudeau,Justin Trudeau,0.0,0.5714285714285715,0.4,1.0, Sophie Grégoire is married to what Canadian politician?
+5a7778145542997042120a71,comparison,"October 9, 1888",Irving Camisky,0.0,0.0,0.0,0.0,"Which American film Director was born earlier, Irving Cummings or Chris Buck?"
+5ab26159554299340b5254a8,bridge,535 mi,535,0.0,0.6666666666666666,0.5,1.0,"Modoc, West Virginia is located along a US Route that runs for how many miles?"
+5ab29d02554299194fa9345b,comparison,59-story,MetLife Building,0.0,0.0,0.0,0.0,"Which building has more stories, the MetLife Building or the General Motors Building?"
+5a7e78ca55429949594199ce,comparison,breeds of dog,dog,0.0,0.5,0.3333333333333333,1.0, Ratonero Bodeguero Andaluz and Mudhol Hound are both what?
+5ac11f47554299294b2190ae,bridge,Eric Dickerson,Eric Demetric Dickerson,0.0,0.8,1.0,0.6666666666666666,Which running bank was drafted by the 1983 Los Angeles Rams and later was inducted into the Hall of Fame?
+5ab9945755429970cfb8eb4e,comparison,board games,board game,0.0,0.5,0.5,0.5,Junta and Ashta Chamma are both what?
+5ae36ecb5542991a06ce99c4,comparison,no information,Alain Tanner,0.0,0.0,0.0,0.0,"Who directed the most movies, Hans Richter or Alain Tanner?"
+5a7fb5ef5542994857a767cb,bridge,the fourth of the four operas,the fourth,0.0,0.4,0.25,1.0,"Which of the four operas in the Wagner works, based loosely on characters from the Norse sagas and the ""Nibelungenlied,"" is discography of ""Götterdämmerung""?"
+5a75cc905542992db94736c5,bridge,vocalist Sharon den Adel and guitarist Robert Westerholt,Sharon den Adel and guitarist Robert Westerholt,0.0,0.9333333333333333,0.875,1.0,Who founded the Dutch Symphonic metal band who released the album Black Symphony?
+5a8a12895542992e4fca84f3,bridge,Chopper,Ned Kelly,0.0,0.0,0.0,0.0,Kaine Harling worked on what 2003 film?
+5adf675d5542993344016c6f,bridge,County Westmeath,Westmeath,0.0,0.6666666666666666,0.5,1.0,Slane Beg is northwest of a town in what Irish county?
+5add95f25542990dbb2f7e79,comparison,flowering plant species,genus,0.0,0.0,0.0,0.0,Croton and Artanema are both a what?
+5adcf21b5542992c1e3a24cb,bridge,He was a surveyor and explorer,surveyor and explorer,0.0,0.7499999999999999,0.6,1.0,How did Henry Dangar participate in the European exploration of Australia?
+5ac1aa435542994ab5c67dc2,bridge,Two books,Two,0.0,0.6666666666666666,0.5,1.0,"How many books were illustrated each Christmas for eight years by the man who, along with Walter Crane and Kate Greenaway, was among the strongest contributors to the child's nursery motif for during the 19th century? "
+5a7da7915542990b8f503a04,bridge,"December 28, 1969",1969,0.0,0.5,0.3333333333333333,1.0,"In what year was the person for whom the Linux Mark Institute administers the ""Linux"" trademark on behalf of born?"
+5ab7f8905542991d322237ea,bridge,"on the edge of the Ko‘olau Range on the island of O‘ahu, Hawaiʻi, USA",Kaneohe,0.0,0.0,0.0,0.0,Where are the Hospital Rock Tunnels located?
+5a7a32605542990198eaf0d4,bridge,During World War I,1917,0.0,0.0,0.0,0.0,When was the public statement by the British government during WW! announcing support for a home for Jewish people made?
+5a8adda055429950cd6afbbf,bridge,"Generalfeldmarschall"" (Field Marshal) Helmuth Karl Bernhard von Moltke",Helmuth Karl Bernhard von Moltke,0.0,0.7692307692307693,0.625,1.0,"What German Field Marshall was the uncle of Helmuth von Moltke the Younger, claimed to have ruined the Schlieffen Plan?"
+5ae1180955429901ffe4ad7e,bridge,"designer, builder and racer","American designer, builder and racer",0.0,0.888888888888889,1.0,0.8,"What was the occupation of the man who built a small, fast boat designed with a long narrow platform that could reach high speeds?"
+5a861c4e5542994775f606f8,bridge,"Carrie Kemper, sister of cast member Ellie Kemper",Carrie Kemper,0.0,0.4,0.25,1.0,What family member of a 1980 born cast member of the office wrote the episode Spooked?
+5a8eb14355429917b4a5bdb0,bridge,"Along with Michael Carrick, he is the only English player to win the Premier League, FA Cup, UEFA Champions League, League Cup, UEFA Europa League and",Michael Carrick,0.0,0.15384615384615385,0.08333333333333333,1.0,"Who is this English professional footballer for Manchester United and the England national team, who won  the Premier League, FA Cup, UEFA Champions League, League Cup, UEFA Europa League and FIFA Club World Cup?"
+5a7a52745542996c55b2dd4f,bridge,1587,Sir Francis Nethersole,0.0,0.0,0.0,0.0,"Who was born first, Francis Nethersole or Elizabeth Stuart?"
+5a893a6855429951533612ec,bridge,Monterrey,"Monterrey, Nuevo León",0.0,0.5,1.0,0.3333333333333333,Which city is ranked as the ninth-largest city in Maxico and also the city of The Museum of Steel?
+5a8721865542991e771816db,bridge,"Lexington, Kentucky",Lexington,0.0,0.6666666666666666,0.5,1.0,What is the name of the city that is home to the University of Kentucky and the planned Gameday Center?
+5a77cabe5542995d831812da,comparison,"Janet Patricia Gardner (born March 17, 1962) is an American rock singer",Janet Patricia Gardner,0.0,0.42857142857142855,0.2727272727272727,1.0,"Of the two American musicians Janet Gardner and Myles Kennedy, who is older?"
+5ab94811554299743d22eab8,bridge,"He also mentored and lot of young accompanists, including Palghat Mani Iyer, Lalgudi Jayaraman, M. S",mentored,0.0,0.11764705882352941,0.0625,1.0,What was the relationship between Chembai Bhagavatar and Lalgudi Jayaraman?
+5ae787e3554299540e5a55dc,bridge,no,Blackwood Farm,0.0,0.0,0.0,0.0,"Which book in ""The Mayfair Witches"" series includes Lestat?"
+5ab77b455542995dae37e934,bridge,three,three Grammy Awards,0.0,0.5,1.0,0.3333333333333333,Cam de Leon created the early artwork of a band that has won how many Grammy Awards ?
+5ab844ce5542990e739ec8a8,comparison,"Ted Sharks is best known for writing and directing ""Hard to Say"", ""Save the Underprivileged"" and ""An Ideal Marriage""",Ted Sharks,0.0,0.21052631578947367,0.11764705882352941,1.0,Among Ted Sharks and Chantal Akerman who is known for more films?
+5ade26a75542997c77aded76,bridge,Ptolemy,identified by the Greek astronomer Ptolemy,0.0,0.33333333333333337,1.0,0.2,WASP-17b is located in a constellation identified by which astronomer?
+5ac46285554299204fd21f3a,bridge,his laptop,laptop,0.0,0.6666666666666666,0.5,1.0,On what piece of equipment was the first part of the In Colour album produced?
+5a7f3d8f55429930675136cd,bridge,"Disney's Hollywood Studios, Florida",Disney's Hollywood Studios,0.0,0.8571428571428571,0.75,1.0,The Star Wars Launch Bay interactive walkthrough attraction replaced The Magic of Disney Animation at which Disney park in 2015?
+5ae5d54f5542996de7b71a2b,bridge,Magic Kingdom theme park of Walt Disney World,Magic Kingdom,0.0,0.4,0.25,1.0,In what location did both the fireworks shows Wishes: A Magical Gathering of Disney Dreams and Happily Ever After take place?
+5ae73dde5542991e8301cc32,bridge,Kiowa novelist,Kiowa,0.0,0.6666666666666666,0.5,1.0,The Way to Rainy Mountain was a book by the Pulitzer Prize-winning novelist of what heritage?
+5abdb02255429965af743dc0,bridge,Athens-Clarke County,Clarke,0.0,0.0,0.0,0.0,Jet by Day is a band from what Georgia county?
+5a8e0af25542995085b373aa,bridge,Ash Williams,"Ashley James ""Ash"" Williams",0.0,0.6666666666666666,1.0,0.5,Evil Dead II stars Bruce Campbell as which protagonist of the franchise?
+5ae6a6395542996d980e7c6b,bridge,Tequila Sunrise,Michelle Pfeiffer,0.0,0.0,0.0,0.0,"What crime thriller did the actress in the leading role of ""Grease 2"" play in in 1988?"
+5a7388d0554299623ed4abdf,comparison,DoubleDave's Pizzaworks,Gatti's Pizza,0.0,0.0,0.0,0.0,"Which pizza shop was founded first, Gatti's Pizza or DoubleDave's Pizzaworks?"
+5ae1cf635542997f29b3c129,comparison,Grover Jones,Jeffery James Tremaine,0.0,0.0,0.0,0.0,"Who has more scope of profession, Grover Jones or Jeff Tremaine? "
+5a85b2365542997b5ce40027,comparison,Shinnecock Canal,Warren County Canal,0.0,0.4,0.5,0.3333333333333333,"Which canal is longer, Shinnecock Canal and Warren County Canal?"
+5a882fd85542994846c1ce0c,bridge,Bergen County,"Bergen County, New Jersey",0.0,0.6666666666666666,1.0,0.5,What county was James Price bron in?
+5ae0ba645542993d6555ec24,bridge,Loud,"""Loud"" (2010)",0.0,0.6666666666666666,1.0,0.5,which albulm is Rihanna's previous singles in 
+5a90c68e5542995651fb51e7,comparison,"Don Henley: singer-songwriter, producer, drummer","singer-songwriter, producer, and drummer",0.0,0.6666666666666665,0.6,0.75,What jobs did Don Henley do compared to Andrew Wood
