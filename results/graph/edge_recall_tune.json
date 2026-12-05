@@ -1,0 +1,22 @@
+{
+  "full_only": {
+    "n_main": 385,
+    "edge_recall_gold": 64.7,
+    "edge_recall_any": 67.3,
+    "backward": 12.7,
+    "fanout_mean": 58.3,
+    "fanout_median": 57.0,
+    "bridge_both10_now": 48.0,
+    "bridge_both10_ceiling": 80.4
+  },
+  "full_and_base": {
+    "n_main": 385,
+    "edge_recall_gold": 72.7,
+    "edge_recall_any": 75.3,
+    "backward": 15.1,
+    "fanout_mean": 388.4,
+    "fanout_median": 385.0,
+    "bridge_both10_now": 48.0,
+    "bridge_both10_ceiling": 84.2
+  }
+}
