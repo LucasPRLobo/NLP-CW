@@ -88,7 +88,8 @@ cw_description/      coursework specification
 scripts/             the frozen pipeline as command-line scripts (see How to Run)
 configs/frozen.yaml  every fixed setting and pinned model revision
 common/              paths and data loading shared by the scripts
-retrieval/           BM25 (sparse.py), Contriever (dense.py), RRF (fusion.py), title graph (graph.py), hop 2 (hop2.py)
+retrieval/           BM25 (sparse.py), Contriever (dense.py), RRF (fusion.py), title graph (graph.py), hop 2 (hop2.py),
+                     iterative dense second-hop baseline (iterative.py)
 reader/              Llama-3.1-8B-Instruct 4-bit reader; prompts in prompts/
 embqa/               EmbQA-lite components (analysis only, not in the final system)
 notebooks/           development and analysis notebooks, numbered by stage (00_setup, 01_data, 02_eval_harness, ...)
@@ -146,6 +147,7 @@ The frozen pipeline runs from `scripts/` (settings in `configs/frozen.yaml`). Ac
 | 4. gold files | `python scripts/make_gold.py --slice pilot tune dev` | `results/gold/` | <1 min |
 | 5. hop 1 | `python scripts/retrieve.py --slice dev` | `data/runs/{bm25,contriever,rrf}_dev.json` | a few min |
 | 6. hop 2 | `python scripts/hop2.py --slice dev` | `data/runs/hop2_dev.json`, `results/retrieval/hop2_dev*.{json,csv}` | ~10 min (GPU) |
+| 6b. baseline (optional) | `python scripts/iterative.py --slice tune` (sweep), then `--slice dev --beams 1 --m 9` | `data/runs/iter_<slice>.json`, `results/retrieval/iterative_<slice>.json` | a few min (GPU for query encoding) |
 | 7. reader | `python scripts/read.py --slice dev --setting hop2_top10 rrf_top10 closed_book oracle` | `results/runs/<date>_dev_<setting>_v2/` | ~2.5 h per setting (GPU) |
 | 8. evaluation | `python scripts/evaluate.py table results/runs/*_dev_*` and `python scripts/evaluate.py compare <rrf run> <hop2 run>` | printed / `--out` JSON | seconds |
 

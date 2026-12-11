@@ -44,3 +44,10 @@ reader:                    # reader/reader.py
   prompt: v2
   top_k: 10
   decoding: {do_sample: false, max_new_tokens: 32}
+
+iterative_baseline:        # retrieval/iterative.py, scripts/iterative.py (baseline only, not in the system)
+  query: "question + ' ' + title + ' ' + text of each of the top-B RRF paragraphs (Contriever)"
+  aggregation: max dot product over the B queries
+  merge: same as hop 2 (retrieval.hop2.merge)
+  beams: 1                 # chosen on tune from {1, 2, 3}
+  m: 9                     # chosen on tune from {5..9}

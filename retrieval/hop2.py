@@ -110,21 +110,26 @@ class Hop2:
 
     # ---- step 4: merge ----
     def merge(self, hop1, hop2_order, m, n_keep=50):
-        """Top-m hop-1 pids, then hop-2 pids until 10, then the rest of hop 1 and hop 2 (distinct titles)."""
-        final, seen = [], set()
+        return merge(hop1, hop2_order, m, self.pid_to_title, n_keep)
 
-        def push(p):
-            t = self.pid_to_title[p]
-            if t not in seen:
-                seen.add(t)
-                final.append(p)
 
-        for p in hop1[:m]:
-            push(p)
-        for p in hop2_order:
-            if len(final) >= 10:
-                break
-            push(p)
-        for p in hop1[m:] + hop2_order:
-            push(p)
-        return final[:n_keep]
+def merge(hop1, hop2_order, m, pid_to_title, n_keep=50):
+    """Top-m hop-1 pids, then hop-2 pids until 10, then the rest of hop 1 and hop 2 (distinct titles).
+    Shared by hop 2 and the iterative dense baseline, so both fill the same 10 slots the same way."""
+    final, seen = [], set()
+
+    def push(p):
+        t = pid_to_title[p]
+        if t not in seen:
+            seen.add(t)
+            final.append(p)
+
+    for p in hop1[:m]:
+        push(p)
+    for p in hop2_order:
+        if len(final) >= 10:
+            break
+        push(p)
+    for p in hop1[m:] + hop2_order:
+        push(p)
+    return final[:n_keep]
