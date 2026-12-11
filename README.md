@@ -68,7 +68,8 @@ HF_TOKEN=
 
 - `HF_TOKEN`: a Hugging Face "Read" token (Settings → Access Tokens).
 - `MISTRAL_API_KEY`: only needed for the API runs.
-- Notebooks load these with `from dotenv import load_dotenv; load_dotenv()`.
+- `HF_HOME` (optional): where the Hugging Face cache lives, if not `~/.cache/huggingface` (for example on a bigger disk). The scripts load `.env` before any model is loaded, so they use the same cache as the notebooks.
+- Notebooks load these with `from dotenv import load_dotenv; load_dotenv()`; the scripts load `.env` automatically (`scripts/_bootstrap.py`).
 - `.env` is git-ignored. Keys never go in notebooks or code.
 
 ## Check the Setup
@@ -84,7 +85,13 @@ Run `notebooks/00_setup/00_setup.ipynb`. A working setup shows:
 
 ```
 cw_description/      coursework specification
-notebooks/           development notebooks, numbered by stage (00_setup, 01_data, 02_eval_harness, ...)
+scripts/             the frozen pipeline as command-line scripts (see How to Run)
+configs/frozen.yaml  every fixed setting and pinned model revision
+common/              paths and data loading shared by the scripts
+retrieval/           BM25 (sparse.py), Contriever (dense.py), RRF (fusion.py), title graph (graph.py), hop 2 (hop2.py)
+reader/              Llama-3.1-8B-Instruct 4-bit reader; prompts in prompts/
+embqa/               EmbQA-lite components (analysis only, not in the final system)
+notebooks/           development and analysis notebooks, numbered by stage (00_setup, 01_data, 02_eval_harness, ...)
 eval/                official HotpotQA scorer (unmodified) + evaluation.py (our scoring functions)
 literature_review/   reading notes (LaTeX) and bibliography
 reports/             literature review and novelty sweep reports
@@ -96,7 +103,7 @@ requirements.txt     direct dependencies
 requirements.lock    exact versions used
 ```
 
-**Workflow**: we develop, test and analyse in notebooks. Before submission, the code behind every reported number, table and figure is moved into scripts so the results can be regenerated.
+**Workflow**: we developed, tested and analysed in notebooks, then moved the frozen pipeline into `scripts/`. Each script was checked against the saved notebook outputs (see Reproducing Results).
 
 ## Data Rules
 
@@ -129,17 +136,25 @@ requirements.lock    exact versions used
 
 ## How to Run
 
-Activate the environment, then run the notebooks in order. Each one reads the previous one's outputs.
+The frozen pipeline runs from `scripts/` (settings in `configs/frozen.yaml`). Activate the environment and run from the repository root. Each step reads the previous step's outputs. `data/` is not in git, so a fresh clone starts at step 1.
 
-| Notebook | Does | Writes |
-|---|---|---|
-| `notebooks/00_setup/00_setup.ipynb` | checks GPU, versions and Hugging Face access | nothing |
-| `notebooks/01_data/01_construct_corpus.ipynb` | builds the pooled corpus | `data/corpus/pooled_corpus.parquet`, `data/corpus/corpus_stats.json` |
-| `notebooks/01_data/01_corpus_statistics.ipynb` | corpus and question statistics, gold coverage | `results/corpus/` |
-| `notebooks/01_data/01_make_slices.ipynb` | freezes the train slices (already committed; re-running gives identical files) | `splits/` |
-| `notebooks/02_eval_harness/02_eval_harness.ipynb` | builds the pilot gold file and tests the evaluation functions | `results/gold/pilot_gold.json` |
+| Step | Command | Writes | Time (RTX 4070 laptop) |
+|---|---|---|---|
+| 1. corpus | `python scripts/build_corpus.py` | `data/corpus/pooled_corpus.parquet` | a few min |
+| 2. slices | `python scripts/make_slices.py` (already committed; re-running gives identical files) | `splits/` | <1 min |
+| 3. indices | `python scripts/build_indices.py --bm25 --graph --contriever` | `data/indices/bm25/`, `data/graph/`, `data/embeddings/contriever/` | BM25 and graph a few min each; Contriever long (GPU) |
+| 4. gold files | `python scripts/make_gold.py --slice pilot tune dev` | `results/gold/` | <1 min |
+| 5. hop 1 | `python scripts/retrieve.py --slice dev` | `data/runs/{bm25,contriever,rrf}_dev.json` | a few min |
+| 6. hop 2 | `python scripts/hop2.py --slice dev` | `data/runs/hop2_dev.json`, `results/retrieval/hop2_dev*.{json,csv}` | ~10 min (GPU) |
+| 7. reader | `python scripts/read.py --slice dev --setting hop2_top10 rrf_top10 closed_book oracle` | `results/runs/<date>_dev_<setting>_v2/` | ~2.5 h per setting (GPU) |
+| 8. evaluation | `python scripts/evaluate.py table results/runs/*_dev_*` and `python scripts/evaluate.py compare <rrf run> <hop2 run>` | printed / `--out` JSON | seconds |
 
-`data/` is not in git, so a fresh clone must run `01_construct_corpus` once (a few minutes) before anything that reads the corpus.
+Notes:
+
+- Only one GPU job at a time on 8 GB: the reader takes about 6.6 GB and hop 2 about 1.7 GB.
+- `read.py` saves answers as it goes. If a run stops, rerun the same command (add `--run-id <folder>` if the date has changed) and it continues.
+- Every script takes `--help`. Use `--runs-dir` / `--out-dir` to write somewhere else, for example to compare with saved outputs.
+- Development and analysis notebooks (`notebooks/`) hold the exploration, sweeps and ablations: corpus statistics (`01_corpus_statistics`), evaluation-harness tests (`02_eval_harness`), reader error analysis (`04_error_analysis`), edge recall (`05_edge_recall`), the hop-2 sweep, chain pairs and routing (`05_hop2_rerank`), and EmbQA (`06_embqa_lite`). They read the same files the scripts write.
 
 ## Evaluation
 
@@ -165,7 +180,21 @@ A gold file must contain exactly the questions being scored: the official script
 
 ## Reproducing Results
 
-TODO (Stage 11).
+The scripts were checked against the outputs the notebooks saved (11 Dec 2026, before any Dev run):
+
+| Check | Result |
+|---|---|
+| `make_slices.py` vs `splits/` | all 5 files byte-identical |
+| `build_corpus.py` vs `pooled_corpus.parquet` and `corpus_stats.json` | identical (509,315 rows, same order and pids) |
+| `build_indices.py --graph` vs `data/graph/` | all link and inlink arrays identical |
+| `build_indices.py --bm25` vs `data/indices/bm25/` | same vocabulary (token ids are numbered differently between processes); BM25 runs on pilot and tune identical |
+| `retrieve.py` (pilot, tune) vs `data/runs/{bm25,contriever,rrf}_*.json` | all 6 runs byte-identical |
+| `hop2.py --slice tune` vs `05_hop2_rerank` | same metrics (both@10 56.8 → 70.9; bridge 65.5; comparison 92.5). 22 of 1,000 lists differ in one slot: the same title, whose two versions differ only by a non-breaking space. The notebook picked between them in set order, which changes between Python processes. The script picks in sorted order and gives byte-identical output across hash seeds |
+| `read.py` (pilot, first 20, `rrf_top10`, v2) vs `20261129_pilot_rrf_top10_v2` | 20/20 answers identical |
+| `evaluate.py compare` on the tune runs | +6.3 EM [4.0, 8.6], 100 gained / 37 lost, McNemar p = 7e-8, as reported before |
+| `evaluate.py official` | the official script agrees with our scorer (45.0 EM / 58.1 F1 on tune hop2) |
+
+To reproduce the Dev results from scratch, run steps 1 to 8 of How to Run.
 
 ## Submission Contents
 
