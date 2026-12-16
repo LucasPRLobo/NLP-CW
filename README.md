@@ -1,5 +1,5 @@
 # 6CCSANLP Coursework - Title-Mention Links for Multi-Hop Open QA over a Pooled HotpotQA Corpus
-
+ok lets use
 **Project Summary**: We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retrieve-then-read method, combining evidence from multiple documents and providing only these as context to a large language model. On a pooled corpus of 509,315 paragraphs, hop-1 retrieval found both gold paragraphs for 92.0% of comparison questions on our tune slice, but only 48.0% of bridge questions. Hop-1 retrieval cannot fetch paragraphs related to a bridge entity that is not mentioned in the question. We provide a method that creates title-mention links and a cross-encoder reranking of the paragraphs linked from the hop-1 top 10, which requires no training and no LLM calls. This method increased exact match (EM) from 39.2 to 43.7 compared to an RRF approach, and by +3.0 against a tuned iterative dense baseline. These gains come mainly from correctly answering bridge questions that the other methods answered incorrectly.
 
 ## Team Members
@@ -205,9 +205,10 @@ To reproduce the Dev results from scratch, run steps 1 to 8 of How to Run.
 The zip contains this README, the code (`scripts/`, `retrieval/`, `reader/`, `eval/`, `common/`, `embqa/`, `configs/`, `prompts/`, `notebooks/`), `splits/`, `requirements.txt` / `requirements.lock`, `results/`, and:
 
 - `dev_predictions.json`: Dev predictions of the final system (hop 2, top 10, prompt v2) in the official HotpotQA format (`{"answer": {id: string}, "sp": {id: []}}`, 7,405 questions; supporting facts are not predicted, so `sp` lists are empty). It is a copy of `results/runs/20261211_dev_hop2_top10_v2/predictions.json`.
+- `AI_USE_LOG.md`: the AI use statement, with example prompts.
 
 Predictions for the other settings (closed book, RRF, iterative dense, oracle) are in `results/runs/20261211_dev_<setting>_v2/`. `data/` is not included (several GB); How to Run rebuilds it.
 
 ## AI Use Statement
 
-TODO: summarise how generative AI was used, with the prompts (kept in our AI use log).
+See `AI_USE_LOG.md`.
