@@ -8,6 +8,7 @@ Settings:
   closed_book  no paragraphs
   rrf_top10    top 10 of data/runs/rrf_<slice>.json  (hop 1 only, the baseline)
   hop2_top10   top 10 of data/runs/hop2_<slice>.json (the main system)
+  iter_top10   top 10 of data/runs/iter_<slice>.json (iterative dense second hop, baseline)
   oracle       the 2 gold paragraphs (upper bound for the reader; reads the gold supporting facts)
   distractor   the 10 paragraphs given with the question (2 gold + 8 distractors)
 
@@ -28,8 +29,8 @@ from common.paths import RESULTS_RUNS_DIR, RUNS_DIR
 from eval.evaluation import score_answers, write_predictions
 from reader.reader import MAX_NEW_TOKENS, MODEL_REPO, MODEL_REVISION, answer, load_prompt
 
-RETRIEVAL_SETTINGS = {"rrf_top10": "rrf", "hop2_top10": "hop2"}
-SETTINGS = ["closed_book", "rrf_top10", "hop2_top10", "oracle", "distractor"]
+RETRIEVAL_SETTINGS = {"rrf_top10": "rrf", "hop2_top10": "hop2", "iter_top10": "iter"}
+SETTINGS = ["closed_book", "rrf_top10", "hop2_top10", "iter_top10", "oracle", "distractor"]
 
 
 def context_builder(setting, slice_name, q, runs_dir, top_k):
