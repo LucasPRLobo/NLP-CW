@@ -1,0 +1,428 @@
+{
+ "transition": {
+  "overall": {
+   "added, still incomplete": {
+    "n": 71,
+    "share": 1.0,
+    "em_rrf": 8.5,
+    "em_hop2": 23.9,
+    "em_oracle": 60.6,
+    "gained": 11,
+    "lost": 0,
+    "net": 11,
+    "em_points": 0.15
+   },
+   "both already there": {
+    "n": 3713,
+    "share": 50.1,
+    "em_rrf": 55.6,
+    "em_hop2": 56.0,
+    "em_oracle": 62.4,
+    "gained": 159,
+    "lost": 144,
+    "net": 15,
+    "em_points": 0.2
+   },
+   "gold displaced": {
+    "n": 419,
+    "share": 5.7,
+    "em_rrf": 53.7,
+    "em_hop2": 28.6,
+    "em_oracle": 64.9,
+    "gained": 10,
+    "lost": 115,
+    "net": -105,
+    "em_points": -1.42
+   },
+   "pair completed": {
+    "n": 1400,
+    "share": 18.9,
+    "em_rrf": 23.4,
+    "em_hop2": 52.6,
+    "em_oracle": 62.3,
+    "gained": 434,
+    "lost": 26,
+    "net": 408,
+    "em_points": 5.51
+   },
+   "unchanged, incomplete": {
+    "n": 1802,
+    "share": 24.3,
+    "em_rrf": 15.6,
+    "em_hop2": 15.6,
+    "em_oracle": 59.8,
+    "gained": 46,
+    "lost": 46,
+    "net": 0,
+    "em_points": 0.0
+   }
+  },
+  "bridge": {
+   "added, still incomplete": {
+    "n": 71,
+    "share": 1.2,
+    "em_rrf": 8.5,
+    "em_hop2": 23.9,
+    "em_oracle": 60.6,
+    "gained": 11,
+    "lost": 0,
+    "net": 11,
+    "em_points": 0.19
+   },
+   "both already there": {
+    "n": 2448,
+    "share": 41.4,
+    "em_rrf": 54.5,
+    "em_hop2": 55.5,
+    "em_oracle": 61.8,
+    "gained": 103,
+    "lost": 77,
+    "net": 26,
+    "em_points": 0.44
+   },
+   "gold displaced": {
+    "n": 349,
+    "share": 5.9,
+    "em_rrf": 51.6,
+    "em_hop2": 22.6,
+    "em_oracle": 63.6,
+    "gained": 5,
+    "lost": 106,
+    "net": -101,
+    "em_points": -1.71
+   },
+   "pair completed": {
+    "n": 1282,
+    "share": 21.7,
+    "em_rrf": 21.4,
+    "em_hop2": 52.1,
+    "em_oracle": 62.3,
+    "gained": 411,
+    "lost": 17,
+    "net": 394,
+    "em_points": 6.66
+   },
+   "unchanged, incomplete": {
+    "n": 1768,
+    "share": 29.9,
+    "em_rrf": 14.9,
+    "em_hop2": 14.9,
+    "em_oracle": 59.7,
+    "gained": 45,
+    "lost": 45,
+    "net": 0,
+    "em_points": 0.0
+   }
+  },
+  "comparison": {
+   "both already there": {
+    "n": 1265,
+    "share": 85.1,
+    "em_rrf": 57.8,
+    "em_hop2": 56.9,
+    "em_oracle": 63.6,
+    "gained": 56,
+    "lost": 67,
+    "net": -11,
+    "em_points": -0.74
+   },
+   "gold displaced": {
+    "n": 70,
+    "share": 4.7,
+    "em_rrf": 64.3,
+    "em_hop2": 58.6,
+    "em_oracle": 71.4,
+    "gained": 5,
+    "lost": 9,
+    "net": -4,
+    "em_points": -0.27
+   },
+   "pair completed": {
+    "n": 118,
+    "share": 7.9,
+    "em_rrf": 45.8,
+    "em_hop2": 57.6,
+    "em_oracle": 61.9,
+    "gained": 23,
+    "lost": 9,
+    "net": 14,
+    "em_points": 0.94
+   },
+   "unchanged, incomplete": {
+    "n": 34,
+    "share": 2.3,
+    "em_rrf": 52.9,
+    "em_hop2": 52.9,
+    "em_oracle": 61.8,
+    "gained": 1,
+    "lost": 1,
+    "net": 0,
+    "em_points": 0.0
+   }
+  }
+ },
+ "error_split_hop2": {
+  "overall": {
+   "errors": 4171,
+   "retrieval_miss": {
+    "n": 1873,
+    "share": 44.9
+   },
+   "retrieval_miss_boundary": {
+    "n": 180,
+    "share": 4.3
+   },
+   "both_present_boundary": {
+    "n": 765,
+    "share": 18.3
+   },
+   "both_present_other": {
+    "n": 1533,
+    "share": 36.8
+   },
+   "all_boundary": {
+    "n": 945,
+    "share": 22.7
+   },
+   "too_short": {
+    "n": 674,
+    "share": 16.2
+   },
+   "too_long": {
+    "n": 271,
+    "share": 6.5
+   },
+   "oracle_also_wrong": {
+    "n": 2577,
+    "share": 61.8
+   }
+  },
+  "bridge": {
+   "errors": 3531,
+   "retrieval_miss": {
+    "n": 1828,
+    "share": 51.8
+   },
+   "retrieval_miss_boundary": {
+    "n": 177,
+    "share": 5.0
+   },
+   "both_present_boundary": {
+    "n": 663,
+    "share": 18.8
+   },
+   "both_present_other": {
+    "n": 1040,
+    "share": 29.5
+   },
+   "all_boundary": {
+    "n": 840,
+    "share": 23.8
+   },
+   "too_short": {
+    "n": 616,
+    "share": 17.4
+   },
+   "too_long": {
+    "n": 224,
+    "share": 6.3
+   },
+   "oracle_also_wrong": {
+    "n": 2119,
+    "share": 60.0
+   }
+  },
+  "comparison": {
+   "errors": 640,
+   "retrieval_miss": {
+    "n": 45,
+    "share": 7.0
+   },
+   "retrieval_miss_boundary": {
+    "n": 3,
+    "share": 0.5
+   },
+   "both_present_boundary": {
+    "n": 102,
+    "share": 15.9
+   },
+   "both_present_other": {
+    "n": 493,
+    "share": 77.0
+   },
+   "all_boundary": {
+    "n": 105,
+    "share": 16.4
+   },
+   "too_short": {
+    "n": 58,
+    "share": 9.1
+   },
+   "too_long": {
+    "n": 47,
+    "share": 7.3
+   },
+   "oracle_also_wrong": {
+    "n": 458,
+    "share": 71.6
+   }
+  }
+ },
+ "oracle_gap": {
+  "overall": {
+   "gap_em": 18.2,
+   "points_gold_missing": 13.1,
+   "points_both_present": 5.1,
+   "both_present": {
+    "n": 5113,
+    "em_hop2": 55.1,
+    "em_oracle": 62.4,
+    "em_rrf": 46.8
+   },
+   "gold_missing": {
+    "n": 2292,
+    "em_hop2": 18.3,
+    "em_oracle": 60.7
+   }
+  },
+  "bridge": {
+   "gap_em": 21.1,
+   "points_gold_missing": 16.2,
+   "points_both_present": 4.8,
+   "both_present": {
+    "n": 3730,
+    "em_hop2": 54.3,
+    "em_oracle": 62.0,
+    "em_rrf": 43.1
+   },
+   "gold_missing": {
+    "n": 2188,
+    "em_hop2": 16.5,
+    "em_oracle": 60.4
+   }
+  },
+  "comparison": {
+   "gap_em": 6.8,
+   "points_gold_missing": 0.8,
+   "points_both_present": 6.0,
+   "both_present": {
+    "n": 1383,
+    "em_hop2": 57.0,
+    "em_oracle": 63.4,
+    "em_rrf": 56.8
+   },
+   "gold_missing": {
+    "n": 104,
+    "em_hop2": 56.7,
+    "em_oracle": 68.3
+   }
+  }
+ },
+ "comparison_split": {
+  "yes_no": {
+   "n": 458,
+   "em_hop2": 75.1,
+   "em_oracle": 84.3,
+   "gold_yes": 49.1,
+   "pred_yes": 63.8,
+   "pred_not_yes_no": 0.7
+  },
+  "other": {
+   "n": 1029,
+   "em_hop2": 48.9,
+   "em_oracle": 54.6
+  }
+ },
+ "lenient": {
+  "closed_book": {
+   "em": 19.7,
+   "lenient_em": 25.9,
+   "too_short": 5.3,
+   "too_long": 0.9
+  },
+  "rrf_top10": {
+   "em": 39.2,
+   "lenient_em": 50.6,
+   "too_short": 8.0,
+   "too_long": 3.3
+  },
+  "iter_top10": {
+   "em": 40.6,
+   "lenient_em": 52.3,
+   "too_short": 8.2,
+   "too_long": 3.5
+  },
+  "hop2_top10": {
+   "em": 43.7,
+   "lenient_em": 56.4,
+   "too_short": 9.1,
+   "too_long": 3.7
+  },
+  "oracle": {
+   "em": 61.9,
+   "lenient_em": 78.7,
+   "too_short": 12.6,
+   "too_long": 4.2
+  }
+ },
+ "lenient_hop2_vs_rrf": {
+  "n": 7405,
+  "em_a": 50.57393652937204,
+  "em_b": 56.43484132343012,
+  "diff": 5.860904794058069,
+  "ci95": [
+   4.929101958136394,
+   6.792707629979744
+  ],
+  "gained": 836,
+  "lost": 402,
+  "mcnemar_exact_p": 1.6503524499140207e-35
+ },
+ "retrieval_misses_hop2": {
+  "n_incomplete": 2292,
+  "outside_top50": 63.8,
+  "any_gold_displaced": {
+   "n": 456,
+   "share": 6.2
+  },
+  "swapped_one_for_other": 37
+ },
+ "snap_to_title_tune": {
+  "n": 1000,
+  "em": 45.0,
+  "em_snapped": 42.9,
+  "fixed": 15,
+  "broken": 36
+ },
+ "embqa_pilot": {
+  "em": {
+   "retrieval_only": 34.5,
+   "first_candidate": 28.5,
+   "entropy_select": 23.5,
+   "oracle_candidate": 32.0,
+   "embqa_lite": 27.5,
+   "dense_rerank_entropy": 24.5,
+   "embqa_lite_oracle_candidate": 34.5
+  },
+  "both@10": {
+   "first_retriever": 41.0,
+   "dense_rerank": 52.5,
+   "sum_untrained": 55.5,
+   "refined": 55.5,
+   "pseudo_labels_first": 49.0
+  },
+  "embqa_lite_vs_retrieval_only": {
+   "n": 200,
+   "em_a": 34.5,
+   "em_b": 27.500000000000004,
+   "diff": -7.000000000000001,
+   "ci95": [
+    -14.499999999999998,
+    0.5
+   ],
+   "gained": 23,
+   "lost": 37,
+   "mcnemar_exact_p": 0.09246098107292373
+  }
+ }
+}
