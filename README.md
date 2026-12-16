@@ -18,7 +18,11 @@
 | 0 | Environment setup, readings, project planning | Done |
 | 1 | Pooled corpus, corpus statistics, frozen train slices | Done |
 | 2 | Evaluation harness: gold files, prediction writer, answer and retrieval scorers | Done |
-| 3 | Hop-1 retrieval (BM25, dense, RRF) | Next |
+| 3 | Hop-1 retrieval (BM25, Contriever, RRF) | Done |
+| 4 | Hop-2 retrieval (title-mention links + cross-encoder rerank), tuned on `tune` | Done |
+| 5 | Reader (Llama-3.1-8B-Instruct 4-bit, prompt v2 selected on `tune`) | Done |
+| 6 | Iterative dense second-hop baseline | Done |
+| 7 | Final Dev run, once, frozen at commit `f801a6d` (11–12 Dec 2026) | Done |
 
 ## Requirements
 
@@ -84,7 +88,6 @@ Run `notebooks/00_setup/00_setup.ipynb`. A working setup shows:
 ## Repository Layout
 
 ```
-cw_description/      coursework specification
 scripts/             the frozen pipeline as command-line scripts (see How to Run)
 configs/frozen.yaml  every fixed setting and pinned model revision
 common/              paths and data loading shared by the scripts
@@ -94,11 +97,9 @@ reader/              Llama-3.1-8B-Instruct 4-bit reader; prompts in prompts/
 embqa/               EmbQA-lite components (analysis only, not in the final system)
 notebooks/           development and analysis notebooks, numbered by stage (00_setup, 01_data, 02_eval_harness, ...)
 eval/                official HotpotQA scorer (unmodified) + evaluation.py (our scoring functions)
-literature_review/   reading notes (LaTeX) and bibliography
-reports/             literature review and novelty sweep reports
-research_notes/      per-topic research notes
-data/                corpus and scratch files (local, git-ignored; rebuilt by the notebooks)
-results/             computed statistics, gold files and results (JSON)
+prompts/             reader prompt templates (v1, v2; v2 is the final one)
+data/                corpus, indices and retrieval runs (local, git-ignored; rebuilt by the scripts, see How to Run)
+results/             computed statistics, gold files, retrieval results, reader runs (runs/) and Dev summaries (dev_summary/)
 splits/              frozen train-question slices (IDs) + manifest
 requirements.txt     direct dependencies
 requirements.lock    exact versions used
@@ -148,11 +149,12 @@ The frozen pipeline runs from `scripts/` (settings in `configs/frozen.yaml`). Ac
 | 5. hop 1 | `python scripts/retrieve.py --slice dev` | `data/runs/{bm25,contriever,rrf}_dev.json` | a few min |
 | 6. hop 2 | `python scripts/hop2.py --slice dev` | `data/runs/hop2_dev.json`, `results/retrieval/hop2_dev*.{json,csv}` | ~10 min (GPU) |
 | 6b. baseline (optional) | `python scripts/iterative.py --slice tune` (sweep), then `--slice dev --beams 1 --m 9` | `data/runs/iter_<slice>.json`, `results/retrieval/iterative_<slice>.json` | a few min (GPU for query encoding) |
-| 7. reader | `python scripts/read.py --slice dev --setting hop2_top10 rrf_top10 closed_book oracle` | `results/runs/<date>_dev_<setting>_v2/` | ~2.5 h per setting (GPU) |
+| 7. reader | `python scripts/read.py --slice dev --setting hop2_top10 rrf_top10 iter_top10 closed_book oracle` (`iter_top10` needs step 6b) | `results/runs/<date>_dev_<setting>_v2/` | ~2.5 h per setting (GPU) |
 | 8. evaluation | `python scripts/evaluate.py table results/runs/*_dev_*` and `python scripts/evaluate.py compare <rrf run> <hop2 run>` | printed / `--out` JSON | seconds |
 
 Notes:
 
+- `bash scripts/run_dev.sh` runs steps 4 to 8 on Dev in one go (after steps 1 to 3) and writes the summaries to `results/dev_summary/`.
 - Only one GPU job at a time on 8 GB: the reader takes about 6.6 GB and hop 2 about 1.7 GB.
 - `read.py` saves answers as it goes. If a run stops, rerun the same command (add `--run-id <folder>` if the date has changed) and it continues.
 - Every script takes `--help`. Use `--runs-dir` / `--out-dir` to write somewhere else, for example to compare with saved outputs.
@@ -200,7 +202,11 @@ To reproduce the Dev results from scratch, run steps 1 to 8 of How to Run.
 
 ## Submission Contents
 
-TODO: code, this README, and the Dev predictions JSON, zipped under the group name.
+The zip contains this README, the code (`scripts/`, `retrieval/`, `reader/`, `eval/`, `common/`, `embqa/`, `configs/`, `prompts/`, `notebooks/`), `splits/`, `requirements.txt` / `requirements.lock`, `results/`, and:
+
+- `dev_predictions.json`: Dev predictions of the final system (hop 2, top 10, prompt v2) in the official HotpotQA format (`{"answer": {id: string}, "sp": {id: []}}`, 7,405 questions; supporting facts are not predicted, so `sp` lists are empty). It is a copy of `results/runs/20261211_dev_hop2_top10_v2/predictions.json`.
+
+Predictions for the other settings (closed book, RRF, iterative dense, oracle) are in `results/runs/20261211_dev_<setting>_v2/`. `data/` is not included (several GB); How to Run rebuilds it.
 
 ## AI Use Statement
 
