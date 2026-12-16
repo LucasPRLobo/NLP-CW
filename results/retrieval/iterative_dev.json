@@ -1,0 +1,59 @@
+{
+  "slice": "dev",
+  "beams": [
+    1
+  ],
+  "m": [
+    9
+  ],
+  "seconds_per_question_incl_loading": 0.007059097386629979,
+  "missing_gold_recall": {
+    "n_questions": 2935,
+    "B1": {
+      "recall@1": 9.8,
+      "recall@3": 15.9,
+      "recall@5": 19.8,
+      "recall@10": 25.2,
+      "recall@50": 41.5
+    }
+  },
+  "table": [
+    {
+      "config": "rrf",
+      "beams": 0.0,
+      "m": 10,
+      "both@10": 55.4,
+      "bridge_both@10": 46.7,
+      "comparison_both@10": 89.8,
+      "any@10": 97.0,
+      "mean_gold@10": 1.52,
+      "both@50": 72.1,
+      "displaced_%": 0.0
+    },
+    {
+      "config": "hop2 (title links + CE, m=7)",
+      "beams": NaN,
+      "m": 7,
+      "both@10": 69.0,
+      "bridge_both@10": 63.0,
+      "comparison_both@10": 93.0,
+      "any@10": 97.6,
+      "mean_gold@10": 1.67,
+      "both@50": 80.2,
+      "displaced_%": 6.2
+    },
+    {
+      "config": "iter_B1_m9",
+      "beams": 1.0,
+      "m": 9,
+      "both@10": 58.1,
+      "bridge_both@10": 50.2,
+      "comparison_both@10": 89.8,
+      "any@10": 97.0,
+      "mean_gold@10": 1.55,
+      "both@50": 73.7,
+      "displaced_%": 1.6
+    }
+  ],
+  "best": "iter_B1_m9"
+}

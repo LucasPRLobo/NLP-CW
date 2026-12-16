@@ -1,0 +1,6 @@
+B = 20261211_dev_hop2_top10_v2
+A = 20261211_dev_rrf_top10_v2
+  overall    n= 7405  EM 39.2 -> 43.7  diff +4.4 [+3.6, +5.3]  gained 660 lost 331  McNemar p=7.2e-26
+  bridge     n= 5918  EM 34.8 -> 40.3  diff +5.6 [+4.6, +6.5]  gained 575 lost 245  McNemar p=2.2e-31
+  comparison n= 1487  EM 57.0 -> 57.0  diff -0.1 [-1.8, +1.7]  gained 85 lost 86  McNemar p=1
+saved results/dev_summary/compare_rrf_vs_hop2.json

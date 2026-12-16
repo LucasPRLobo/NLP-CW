@@ -1,0 +1,6 @@
+B = 20261211_dev_hop2_top10_v2
+A = 20261211_dev_iter_top10_v2
+  overall    n= 7405  EM 40.6 -> 43.7  diff +3.0 [+2.2, +3.8]  gained 588 lost 364  McNemar p=3.9e-13
+  bridge     n= 5918  EM 36.5 -> 40.3  diff +3.9 [+2.9, +4.8]  gained 502 lost 274  McNemar p=2.3e-16
+  comparison n= 1487  EM 57.2 -> 57.0  diff -0.3 [-2.1, +1.5]  gained 86 lost 90  McNemar p=0.82
+saved results/dev_summary/compare_iter_vs_hop2.json

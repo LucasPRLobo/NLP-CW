@@ -1,0 +1,16 @@
+{
+  "run_id": "20261211_dev_iter_top10_v2",
+  "slice": "dev",
+  "n": 7405,
+  "setting": "iter_top10",
+  "top_k": 10,
+  "retrieval_run": "iter_dev.json",
+  "model": "unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit",
+  "revision": "f15c379fb32bb402fa06a7ae9aecb1febf4b79ec",
+  "prompt_version": "v2",
+  "prompt_sha1": "1cb129700caa",
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 32
+  }
+}
