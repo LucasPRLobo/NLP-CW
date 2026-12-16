@@ -15,3 +15,5 @@ scikit-learn
 pyahocorasick
 python-dotenv
 ujson
+pystemmer
+pyyaml

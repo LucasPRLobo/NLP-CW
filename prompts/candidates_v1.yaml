@@ -1,0 +1,15 @@
+version: candidates_v1
+description: EmbQA candidate-generation prompt (EmbQA Appendix A.1), generalised from K = 2 to any k; one user message, no system message.
+parent: null
+source: Hu et al. 2025, EmbQA, Appendix A.1; same wording as Jose's embqa/standin_reader.py CANDIDATE_PROMPT
+
+template: |-
+  Below are {n} passages related to the question at the end. After reading the passages, provide {k_word} correct candidates for the answer to the question.
+  Each answer should be in the form: {form}, and should not exceed 3 words.
+
+  {passages}
+
+  Question: {question}
+  Answer:
+
+passage_template: "Passage #{i} Title: {title}\n\nPassage #{i} Text: {text}"

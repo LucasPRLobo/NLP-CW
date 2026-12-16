@@ -1,0 +1,492 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[final]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+\newcommand{\llm}{Llama-3.1-8B-Instruct} 
+\newcommand{\llmrevision}{\texttt{f15c379}}
+\newcommand{\dataset}{HotpotQA}
+
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\}
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+%\\
+%  \textbf{Fifth Author\textsuperscript{1,2}},
+%  \textbf{Sixth Author\textsuperscript{1}},
+%  \textbf{Seventh Author\textsuperscript{1}},
+%  \textbf{Eighth Author \textsuperscript{1,2,3,4}},
+%\\
+%  \textbf{Ninth Author\textsuperscript{1}},
+%  \textbf{Tenth Author\textsuperscript{1}},
+%  \textbf{Eleventh E. Author\textsuperscript{1,2,3,4,5}},
+%  \textbf{Twelfth Author\textsuperscript{1}},
+%\\
+%  \textbf{Thirteenth Author\textsuperscript{3}},
+%  \textbf{Fourteenth F. Author\textsuperscript{2,4}},
+%  \textbf{Fifteenth Author\textsuperscript{1}},
+%  \textbf{Sixteenth Author\textsuperscript{1}},
+%\\
+%  \textbf{Seventeenth S. Author\textsuperscript{4,5}},
+%  \textbf{Eighteenth Author\textsuperscript{3,4}},
+%  \textbf{Nineteenth N. Author\textsuperscript{2,5}},
+%  \textbf{Twentieth Author\textsuperscript{1}}
+%\\
+%\\
+%  \textsuperscript{1}Affiliation 1,
+%  \textsuperscript{2}Affiliation 2,
+%  \textsuperscript{3}Affiliation 3,
+%  \textsuperscript{4}Affiliation 4,
+%  \textsuperscript{5}Affiliation 5
+%\\
+%  \small{
+%    \textbf{Correspondence:} \href{mailto:email@domain}{email@domain}
+%  }
+%}
+
+\title{Title-Mention Links for Multi-Hop Open QA over a Pooled HotpotQA Corpus}
+
+\author{Jose Goncalves Alonso Pires \\ K23115639 \And Lucas Perez Reis Lobo \\ K23075501}
+
+\begin{document}
+\maketitle
+
+% ======================================================================================
+\begin{abstract}
+We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retrieve-then-read method, combining evidence from multiple documents and providing only these as context to a large language model. Testing on a pooled corpus of 509,315 paragraphs, hop-1 retrieval found both gold paragraphs for 92.0\% of comparison questions on our tune slice, but only 48.0\% of bridge questions. Hop-1 retrieval cannot fetch paragraphs related to a bridge entity that is not mentioned in the question. We provide a method that creates title-mention links and a cross-encoder reranking of the paragraphs linked from the hop-1 top 10, which requires no training and no LLM calls. This method increased exact match (EM) from 39.2 to 43.7 compared to an RRF approach, and by +3.0 against a tuned iterative dense baseline. These gains come mainly from correctly answering bridge questions that the other methods answered incorrectly.
+\end{abstract}
+
+% ======================================================================================
+\section{Introduction}\label{sec:intro}
+
+    In open-domain multi-hop question answering tasks, combining evidence spread across multiple documents \cite{xiong2021answering} via retrieve-then-read pipelines \cite{lewis2020retrieval} has been shown to be a successful approach. Unlike the standard \dataset{} distractor setting \cite{yang-etal-2018-hotpotqa}, we retrieve the relevant context from a pooled corpus of 509,315 paragraphs, and limit the reader to whatever is retrieved.
+
+    When utilising hop-1 retrieval (BM25 + Contriever fused by RRF) we found that both gold paragraphs are retrieved in the top 10 matches for 92.0\% of comparison questions on our tune slice, but only 48.0\% of bridge questions. This finding demonstrated a structural gap in retrieval: the second supporting paragraph shares a bridge entity with the first paragraph rather than lexical overlap with the question (Table~\ref{tab:bridgequestion}).
+
+    While graph-like retrievers exploit Wikipedia hyperlinks to traverse the context paragraphs \cite{asai2020learning}, a plain-text pooled corpus lacks explicit links. This raises our central research question: \emph{can deterministic title-mention links recover the missing bridge paragraph without training or LLM calls, and does doing so improve end-to-end EM under the same 10-paragraph reader budget?}
+
+    Starting from our hop-1 RRF retriever and \llm{} reader baseline (following an initial exploration of EmbQA), we introduce a two-stage second hop (\emph{Title-mention links} and \emph{Reranking and Merging} in Section~\ref{sec:methodology}) that links paragraphs through mentions of their titles, collects candidates linked to the hop-1 top 10, and reranks them with a lightweight cross-encoder while keeping the reader's budget at 10 paragraphs per question. Hop 2 requires no training or LLM calls and adds only 0.04\,s per question. On Dev, hop 2 lifts end-to-end EM from 39.2 to 43.7 (+4.4, 95\% CI [+3.6, +5.3]).
+
+    Our contributions are:
+
+    \begin{itemize}
+        \item \textbf{Title-mention second hop:} A training-free retrieval step that reconstructs links in a hyperlink-free corpus using forward, question, and capped backward mentions.
+
+        \item \textbf{Controlled evaluation:} A fair comparison holding the reader and 10-paragraph budget constant across settings, including a tuned iterative dense baseline, with Dev evaluated once.
+
+        \item \textbf{Error analysis:} A breakdown showing that gains are isolated to bridge questions and that remaining errors are primarily reader and format-side. \textbf{[NEED TO CHECK WITH ANALYSIS]} % Jose: does the error split support "primarily"? Remove the marker before submitting.
+    \end{itemize}
+
+
+% ======================================================================================
+\section{Literature Review}   % ~0.8 page | Jose | rubric C (literature & attribution), A2 framing
+% End every paragraph with how OUR work differs.
+% P1 Retrieve-then-read and retrievers: RAG \cite{lewis2020retrieval}, BM25 \cite{robertson2009probabilistic},
+%    DPR \cite{karpukhin-etal-2020-dense}, Contriever \cite{izacard2022contriever}, RRF [ADD cormack2009reciprocal].
+% P2 Multi-hop retrieval: MDR \cite{xiong2021answering}, Baleen \cite{khattab2021baleen}, IRCoT
+%    \cite{trivedi-etal-2023-interleaving}, Iter-RetGen \cite{shao2023iterretgen}; trained or LLM-driven second hops.
+%    -> ours: no training, no LLM call in retrieval; our iterative baseline is the zero-training MDR idea.
+% P3 Graph / link-based retrieval (CLOSEST WORK): graph retriever over Wikipedia hyperlinks \cite{asai2020learning},
+%    entity-centric \cite{godbole2019entity}, HippoRAG \cite{gutierrez2024hipporag,gutierrez2025rag}, HopRAG
+%    \cite{liu-etal-2025-hoprag}. -> ours: corpus has no hyperlinks and we build no KG with an LLM; links come
+%    from exact title mentions, cheap and deterministic.
+% P4 Rerankers: BERT reranking [ADD nogueira2019passage], MiniLM [ADD wang2020minilm], MS MARCO [ADD bajaj2016msmarco],
+%    sentence-transformers \cite{reimers-gurevych-2019-sentence}.
+% P5 LLM readers and context: lost in the middle \cite{liu-etal-2024-lost}; EmbQA \cite{hu-etal-2025-beyond}
+%    (the starting point we tried; see 4.x).
+
+% ======================================================================================
+\section{Methodology}\label{sec:methodology}
+    Figure~\ref{fig:pipeline} gives an overview of the pipeline.
+
+
+
+    % FIGURE 1 (PIPELINE)
+    \begin{figure*}[t]
+        \centering
+        \resizebox{\textwidth}{!}{% Automatically scales the diagram to fit the page width
+        \begin{tikzpicture}[
+            node distance=0.8cm and 0.6cm,
+            box/.style={
+                rectangle,
+                draw=black!80,
+                fill=blue!5,
+                rounded corners=3pt,
+                thick,
+                minimum height=1cm,
+                align=center,
+                font=\small\sffamily,
+                inner sep=6pt
+            },
+            io/.style={
+                rectangle,
+                draw=none,
+                fill=none,
+                align=center,
+                font=\small\bfseries\sffamily
+            },
+            arrow/.style={
+                -{Stealth[scale=1.2]},
+                thick,
+                draw=black!80
+            }
+        ]
+
+        % Main Horizontal Flow
+        \node[io] (q) {Question};
+        \node[box, right=of q] (ret) {BM25 +\\Contriever};
+        \node[box, right=of ret] (rrf) {RRF\\Top-10};
+
+        % Sub-pipeline Branch
+        \node[box, fill=orange!8, right=1.0cm of rrf] (cand) {Title-Link\\Candidates};
+        \node[box, fill=orange!8, right=of cand] (cont50) {Contriever\\Prefilter (Top-50)};
+        \node[box, fill=orange!8, right=of cont50] (ce) {Cross-\\Encoder};
+
+        % Merge and Final Generation
+        \node[box, fill=green!8, right=1.0cm of ce] (merge) {Merge\\(RRF Top-7 +\\CE Top-3)};
+        \node[box, fill=purple!8, right=of merge] (reader) {\llm\\Reader};
+        \node[io, right=of reader] (ans) {Answer};
+
+        % Dashed Bounding Box around the expansion block
+        \begin{scope}[on background layer]
+            \node[
+                draw=orange!70!black,
+                dashed,
+                thick,
+                rounded corners=4pt,
+                fill=orange!2,
+                fit=(cand) (cont50) (ce),
+                inner sep=6pt,
+                label={[font=\scriptsize\sffamily\bfseries, text=orange!70!black]above:Hop 2: Expansion \& Reranking}
+            ] (expansion_box) {};
+        \end{scope}
+
+        % Connecting Arrows
+        \draw[arrow] (q) -- (ret);
+        \draw[arrow] (ret) -- (rrf);
+        \draw[arrow] (rrf) -- (cand);
+        \draw[arrow] (cand) -- (cont50);
+        \draw[arrow] (cont50) -- (ce);
+        \draw[arrow] (ce) -- (merge);
+        % Bypass arrow showing RRF Top-7 also feeds directly into Merge
+        \draw[arrow] (rrf.north) -- ++(0,0.65) -| node[pos=0.25, above, font=\scriptsize\sffamily] {RRF Top-7} (merge.north);
+        \draw[arrow] (merge) -- (reader);
+        \draw[arrow] (reader) -- (ans);
+
+        \end{tikzpicture}%
+        }
+        \caption{Overview of the multi-hop retrieval and reranking pipeline using \llm.}
+        \label{fig:pipeline}
+    \end{figure*}
+
+
+    \subsection{Corpus and Hop 1}
+
+        All questions and context paragraphs used in the design and evaluation of the pipeline come from the \dataset{} distractor train and validation splits \cite{yang-etal-2018-hotpotqa}. We then create a \textit{pooled HotpotQA retrieval corpus}, where we remove the duplicated occurrences of \textit{(title, text)} within each split, then across the union of both splits. This reduces the number of entries from 973{,}367 to 509{,}315. 1{,}821 titles have two copies that differ only by a non-breaking space; these count as one title in retrieval and scoring.
+
+        \paragraph{Retrievers}
+
+            \textbf{BM25} \cite{robertson2009probabilistic}: the Lucene variant of the \texttt{bm25s} Python library \cite{lu2024bm25s} with $k_1 = 1.5$, $b = 0.75$, English stopwords, and stemming.
+
+            \textbf{Contriever} \cite{izacard2022contriever}: \textit{contriever-msmarco}, with mean pooling, a maximum input length of 256 tokens, and the dot product.
+
+            Both retrievers index the title plus the text.
+
+        \paragraph{Fusion}
+
+            Preliminary retrieval results on the tune slice (both gold paragraphs in the top 10 for 48.0\% of questions with BM25 and 47.0\% with Contriever) motivated the combination of the results from BM25 and Contriever. We fuse them with \textit{Reciprocal Rank Fusion} (RRF) \cite{cormack2009reciprocal}, scoring each paragraph $d$ by $\sum_{r} 1/(k + \mathrm{rank}_r(d))$ over the two rankings, with $k = 60$.
+
+            After fusion, we keep one paragraph per title and the top 50 paragraphs, giving $R_1(q)$. Its top 10, $T(q)$, are passed to the baseline reader.
+
+
+
+    \subsection{Title-mention links}
+    When analysing the paragraphs found by hop 1 on bridge questions, we noticed that the title of the missing paragraph was usually mentioned in one of them (Table~\ref{tab:bridgequestion}).
+
+    \begin{table}[t]
+        \centering\small
+        \begin{tabular}{@{}l p{0.72\columnwidth}@{}}
+            \hline
+            Question & Thomas James was an English librarian, and the first librarian of the main research library of the University of Oxford, which has how many items? \\
+            Hop 1 & \textit{Thomas James}: ``\ldots first librarian of the \textbf{Bodleian Library}, Oxford.'' \\
+            Hop 2 & \textit{Bodleian Library} (via forward link) \\
+            Answer & over 12 million \\
+            \hline
+        \end{tabular}
+        \caption{Example of hop 2 on a bridge question}
+        \label{tab:bridgequestion}
+    \end{table}
+
+    \paragraph{Lookup Keys}
+
+        We first assign to each paragraph up to three \textit{lookup keys} (lowercased word tokens derived from its title): the full title (``Monroe County, Florida'' $\rightarrow$ \textit{monroe county florida}), the base title without trailing brackets (``Hurricane (band)'' $\rightarrow$ \textit{hurricane}), and the comma key, cut at the first comma (``Tilba, New South Wales'' $\rightarrow$ \textit{tilba}).
+
+        We drop keys longer than 8 words, since a mention is at most 8 words long, and one-word keys that are stopwords, digits or a single character, since they would link to almost every paragraph in the corpus.
+
+    \paragraph{Mentions}
+
+        A text $x$ mentions paragraph $p$ when a run of 1--8 consecutive words in $x$ matches one of $p$'s keys; because this requires an exact title-key match, aliases and paraphrases are missed. We pre-compute the mention graph over the whole corpus, leading to 3.78M links from full titles, and 27.7M links once the base and comma keys are added. We remove all links from a paragraph to its own title.
+
+    \paragraph{Candidates}
+
+        Consider a top-10 paragraph $x \in T(q)$ and a corpus paragraph $p$. The candidate set $C(q)$ is the union of three types of links: forward links ($x$ mentions a key of a different paragraph $p$, all three key types), question links (the question $q$ mentions a key of $p$), and backward links ($p$ mentions the full title key of $x$; skipped if $x$ is mentioned by more than 250 paragraphs). The cap is triggered when a top-10 paragraph has a very popular title (a hub, e.g., a country), dropping the hundreds of candidate paragraphs that mention that title.
+
+        We remove the titles already in $T(q)$ and keep one paragraph per title.
+
+        These links place the missing gold paragraph in $C(q)$ for 87.5\% of the 385 \emph{one-gold} tune questions, where hop 1 found exactly one gold paragraph (Table~\ref{tab:ablations}a).
+
+
+    \subsection{Reranking and Merging}
+
+        First, we prefilter $C(q)$ by ranking candidates according to their Contriever dot product with the question, reusing the stored paragraph vectors so that no new encoding is required. Because the cross-encoder is the most expensive step of hop 2, we keep only the top $K = 50$ candidates; this still retains the missing gold paragraph for 78.4\% of the one-gold questions, out of the 87.5\% reachable (Table~\ref{tab:ablations}b).
+
+        Next, we score each $(\text{question}, \text{title} + \text{text})$ pair with \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2} \cite{wang2020minilm,bajaj2016msmarco,nogueira2019passage} and sort by score to form $R_2(q)$. This reranking places the missing gold paragraph first for 28.1\% of these questions, compared to 11.4\% with Contriever alone.
+
+        The merged ranking takes the top $m = 7$ paragraphs of $R_1(q)$, then paragraphs from $R_2(q)$ until 10 distinct titles are reached, then the remainder of $R_1(q)$, followed by the remainder of $R_2(q)$, up to 50 paragraphs.
+        The reader still receives exactly 10 paragraphs (the same budget as the RRF baseline), with hop 2 filling only the final 3 slots. We chose $m = 7$ on the tune slice (Table~\ref{tab:ablations}c).
+
+
+    \subsection{The Reader}
+
+        The reader uses a local pre-quantised 4-bit checkpoint of \llm{} \cite{grattafiori2024llama3} (pinned in the code to revision \llmrevision). We use greedy decoding, so the same input always returns the same answer and results are reproducible, with at most 32 new tokens to bound generation time.
+
+        We experimented with two versions of the prompt sent to the model. Prompt v1 included a \textit{system instruction} providing information on the response style (answer with a short phrase copied from the paragraphs; yes/no questions get exactly yes or no). At the end of the handwritten prompt, we appended the retrieved paragraphs, numbered as \texttt{[i] title} in rank order. In v2 we added two rules to the system instruction (which-of-two questions name one of the two; never say the information is missing) and 4 few-shot examples from train questions outside the slices we used to evaluate and tune. Prompt v2 beat v1 by 3.4 EM on the tune slice (35.3 $\rightarrow$ 38.7).
+
+        We added rule-based post-processing of the model's output, with the goal of matching the gold answer format without access to the gold answers. This included keeping only the first line, removing unrelated prefixes (e.g. ``Answer:''), quotes and final full stops, and lowercasing all yes/no responses.
+
+
+% ==================================================================================
+\section{Experiment}   % rubric B (50%)
+    
+    \subsection{Setup}\label{sec:setup}
+
+    We evaluate on the \dataset{} distractor validation set (Dev), which contains 7,405 hard questions (5,918 bridge / 1,487 comparison). Each setting was run once on Dev after the system and all design choices were frozen.\footnote{Commit \texttt{f801a6d}, 11 December 2026. The Iter.\ dense reader run was added afterwards via a three-line change to \texttt{read.py} that registers the setting name, with no change to the system.} For development, we drew two disjoint slices from the hard training questions: a \emph{tune} slice of 1,000 questions (800 bridge / 200 comparison), on which every design choice was made, and a \emph{pilot} slice of 200 questions (160 bridge / 40 comparison) for quick code checks and prompt development. Both slices preserve the 80/20 bridge/comparison ratio of Dev and were verified to have no overlap with Dev.
+
+    \textbf{Answers:} Exact Match (EM) and F1 from the official HotpotQA evaluation script \cite{yang-etal-2018-hotpotqa}, which normalises case, punctuation, and articles. \textbf{Retrieval:} both@$k$, the percentage of questions with both gold paragraphs in the top $k$, matched by title. \textbf{Significance:} a paired bootstrap 95\% CI (10,000 resamples with replacement, seed 0) and an exact McNemar test (a binomial test on the questions where the two systems disagree), both on the same questions. Differences are computed from unrounded scores.
+    
+    We compare five reader settings: closed book, RRF top 10, Iter.\ dense top 10, hop 2 top 10, and oracle (the 2 gold paragraphs). All settings use the same reader, prompt v2, and greedy decoding. Experiments run on a single RTX 4070 laptop GPU (8\,GB): on Dev, the reader takes about 1.2\,s per question with 10 paragraphs, hop-2 candidate lookup plus cross-encoder reranking adds about 0.04\,s per question, and each Dev setting takes roughly 2.4 hours. Every stage is a script reading one frozen configuration with pinned model revisions; the numbers in Tables~\ref{tab:main} and~\ref{tab:retrieval} are produced from the saved predictions (\texttt{results/runs/}) by \texttt{scripts/evaluate.py} (summaries in \texttt{results/dev\_summary/}), and those in Table~\ref{tab:ablations} come from \texttt{results/graph/}.
+
+        
+    \subsection{Main results}
+    
+        
+        % ----------------------------------------------- Table 1: reader (end to end)
+        \begin{table}[t]
+          \centering\small
+          \setlength{\tabcolsep}{3pt}
+          \begin{tabular}{@{}lccccccc@{}}
+            \toprule
+             & \multicolumn{2}{c}{All} & \multicolumn{2}{c}{Bridge} & \multicolumn{2}{c}{Comp.} & \\
+            \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+            Setting & EM & F1 & EM & F1 & EM & F1 & s/q \\
+            \midrule
+            Closed book  & 19.7 & 26.3 & 12.0 & 18.7 & 50.2 & 56.5 & 0.58 \\
+            RRF          & 39.2 & 50.4 & 34.8 & 46.7 & 57.0 & 65.0 & 1.17 \\
+            Iter.\ dense  & 40.6 & 51.9 & 36.5 & 48.6 & \textbf{57.2} & 65.0 & 1.19 \\
+            Hop 2 (ours) & \textbf{43.7} & \textbf{55.9} & \textbf{40.3} & \textbf{53.5} & 57.0 & \textbf{65.2} & 1.21 \\
+            \midrule
+            Oracle       & 61.9 & 76.3 & 61.4 & 77.6 & 63.8 & 71.4 & 0.68 \\
+            \bottomrule
+          \end{tabular}
+          \caption{Dev results. Closed book uses no paragraphs; RRF, Iter.\ dense ($B = 1$, $m = 9$) and Hop 2 use their top 10; Oracle uses the 2 gold paragraphs. s/q = seconds per question (Hop 2 includes second-hop retrieval).}
+          \label{tab:main}
+        \end{table}
+        
+        % ----------------------------------------------- P1 + P2
+        Hop 2 increases overall EM and F1 over RRF (Table~\ref{tab:main}; EM 39.2 $\rightarrow$ 43.7, +4.4 points, 95\% CI [+3.6, +5.3]; F1 50.4 $\rightarrow$ 55.9). The entire gain comes from bridge questions, which improve by +5.6 EM (34.8 $\rightarrow$ 40.3; 95\% CI [+4.6, +6.5]) and +6.8 F1 (46.7 $\rightarrow$ 53.5). Comparison questions are unchanged at $-0.1$ EM (95\% CI [$-1.8$, +1.7]), with 85 questions gained and 86 lost ($p = 1$).
+        
+        
+        Hop 2 fixes 660 questions that RRF got wrong but breaks 331 that RRF answered correctly, likely by swapping out a useful hop-1 paragraph (a hop-1 gold paragraph is pushed out of the top 10 for 6.2\% of Dev questions). Under McNemar's test, this split gives $p < 10^{-25}$ ($p < 10^{-30}$ on bridge questions alone).
+        
+        % ----------------------------------------------- P3
+        Without retrieval, the closed-book baseline reaches only 19.7 EM (though comparison questions still score 50.2 EM, since their answer is either yes/no or one of the two entities named in the question). Supplying the 2 gold paragraphs (Oracle) yields 61.9 EM, setting the ceiling for this reader. Hop 2 closes roughly 20\% of the gap between RRF and the oracle; Section~\ref{sec:analysis} examines the remaining gap. % TODO: match Jose's Analysis label
+        
+        % ----------------------------------------------- Table 2: retrieval (+ P4)
+        \begin{table}[t]
+          \centering\small
+          \setlength{\tabcolsep}{4pt}
+          \begin{tabular}{@{}lcccc@{}}
+            \toprule
+             & \multicolumn{3}{c}{both@10} & \\
+            \cmidrule(lr){2-4}
+            Retrieval & All & Bridge & Comp. & both@50 \\
+            \midrule
+            BM25                 & 47.5 & 42.1 & 69.1 & 66.1 \\
+            Contriever           & 46.8 & 36.2 & 89.0 & 62.1 \\
+            RRF (hop 1)          & 55.4 & 46.7 & 89.8 & 72.1 \\
+            \midrule
+            + iterative dense    & 58.1 & 50.2 & 89.9 & 73.7 \\
+            + hop 2 (ours)       & \textbf{69.1} & \textbf{63.0} & \textbf{93.0} & \textbf{80.2} \\
+            \bottomrule
+          \end{tabular}
+          \caption{Retrieval on Dev (both@$k$). Both second-hop methods start from the same RRF list and use the same merge rule (hop 2: $m = 7$; iterative dense: $B = 1$, $m = 9$, both fixed on tune).}
+          \label{tab:retrieval}
+        \end{table}
+        
+        Table~\ref{tab:retrieval} shows that the end-to-end EM gain is driven by retrieval: adding hop 2 raises both@10 from 55.4\% to 69.1\% overall, with bridge questions jumping from 46.7\% to 63.0\%. By contrast, the iterative dense baseline reaches only 58.1\% both@10. End-to-end EM mirrors this gap (Table~\ref{tab:main}): the iterative dense baseline reaches 40.6 EM, a modest +1.4-point gain over RRF (95\% CI [+0.8, +2.0], McNemar $p = 5 \times 10^{-6}$; bridge +1.7). Hop 2 adds a further +3.0 EM over iterative dense (95\% CI [+2.2, +3.8]; bridge +3.9 [+2.9, +4.8], $p < 10^{-12}$), roughly three times the gain of the generic second dense hop.
+        
+        % ----------------------------------------------- P5
+        Finally, the results are consistent between tune and Dev: both@10 moves from 70.9\% on tune to 69.1\% on Dev, and the EM gain over RRF moves from +6.3 to +4.4 points, which lies within the tune 95\% CI of [+4.0, +8.6].
+
+    \subsection{Ablations (tune)}\label{sec:ablations}
+    
+        % Table: ablations on tune (1,000 questions). Numbers from results/graph/edge_recall_tune.json (a),
+        % results/graph/hop2_tune.json (b, c) and results/retrieval/iterative_tune.json (b last row, d).
+        % Needs \usepackage{booktabs}. Caption is yours to write. Methodology refers to parts b and c.
+        \begin{table}[t]
+          \centering\small
+          \setlength{\tabcolsep}{4pt}
+        
+          % (a) candidate sources -- recall of the missing gold paragraph, 385 bridge questions with exactly one gold in T(q)
+          \begin{tabular}{@{}lccc@{}}
+            \multicolumn{4}{@{}l}{\textbf{(a)} Candidate sources} \\
+            \toprule
+            Candidate set & Recall & Mean & p95 \\
+            \midrule
+            Forward, full + base keys   & 75.3 & 332 & 518 \\
+            \quad + comma keys          & 77.4 & 406 & 643 \\
+            \quad + question links      & 80.0 & 408 & 644 \\
+            \quad + backward, cap 250 (ours) & \textbf{87.5} & 432 & 672 \\
+            \quad + backward, no cap    & 87.8 & 451 & 714 \\
+            \bottomrule
+          \end{tabular}
+        
+          \vspace{6pt}
+          % (b) ranking the candidates -- rank of the missing gold paragraph (same 385 questions)
+          {\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lccc@{}}
+            \multicolumn{4}{@{}l}{\textbf{(b)} Ranking the candidates} \\
+            \toprule
+            Ranker & R@1 & R@5 & s/q \\
+            \midrule
+            Contriever                 & 11.4 & 39.7 & -- \\
+            CE, plain pairs (ours)     & \textbf{28.1} & \textbf{55.1} & 0.08 \\
+            CE, chain pairs            & 19.7 & 44.2 & 0.20 \\
+            Iterative dense, no links  & 7.0  & 17.1 & 0.03 \\
+            \midrule
+            \multicolumn{4}{@{}l}{Prefilter $K$=5/10/20/\textbf{50}/all: 39.7/50.6/66.0/\textbf{78.4}/87.5} \\
+            \bottomrule
+          \end{tabular}}
+        
+          \vspace{6pt}
+          % (c) merge point m -- all 1,000 tune questions; m = 10 is RRF alone
+          \begin{tabular}{@{}lcccccc@{}}
+            \multicolumn{7}{@{}l}{\textbf{(c)} Merge point $m$} \\
+            \toprule
+            $m$ & 5 & 6 & \textbf{7} & 8 & 9 & 10 (RRF) \\
+            \midrule
+            both@10    & 67.1 & 70.5 & \textbf{70.9} & 69.9 & 66.9 & 56.8 \\
+            \quad Bridge & 62.3 & 65.2 & \textbf{65.5} & 64.0 & 59.9 & 48.0 \\
+            \quad Comp.  & 86.5 & 91.5 & 92.5 & 93.5 & 95.0 & 92.0 \\
+            Displaced  & 14.1 & 9.0 & 6.6 & 4.0 & 2.0 & 0.0 \\
+            \bottomrule
+          \end{tabular}
+    
+    
+          \caption{Ablations on the tune slice. (a) and (b) use the 385 one-gold questions. \textbf{(a)}~Recall = missing gold in $C(q)$; Mean/p95 = candidates per question. \textbf{(b)}~R@$k$ = missing gold in the top $k$; s/q = seconds per question of the ranking step on these questions; iterative dense queries the full corpus with the question plus the top RRF paragraph. \textbf{(c)}~both@10 on all 1,000 questions; Displaced = \% of questions where a hop-1 gold paragraph leaves the top 10.}
+          \label{tab:ablations}
+        \end{table}
+        
+        In Table~\ref{tab:ablations}a, every link source contributes to candidate recall, with backward links providing the largest single gain (+7.5 points): for 7.5\% of these questions, only a backward link reaches the missing paragraph, because the bridge paragraph names the hop-1 paragraph rather than the reverse. Applying the 250-mention cap costs only 0.3 points of recall while trimming the candidate tail (p95 from 714 to 672).
+    
+        Table~\ref{tab:ablations}b highlights two negative results in candidate ranking. Appending the linking hop-1 paragraph to form chain pairs degrades ranking and is $2.5\times$ slower, likely because the reranker was trained on MS MARCO short-query and single-passage pairs, so a long two-paragraph query is out of distribution; meanwhile, an iterative dense second hop without links retrieves the missing paragraph far less often (R@5 17.1 vs.\ 55.1), confirming that title links reach paragraphs a dense query rarely finds.
+    
+        Table~\ref{tab:ablations}c illustrates the merge trade-off between bridge and comparison questions. Lowering $m$ gives hop 2 more slots at the cost of displacing hop-1 gold paragraphs: small $m$ lowers comparison both@10, whereas large $m$ preserves comparison but lowers bridge both@10, making $m = 7$ the best balance.
+    
+        Two further checks on tune are omitted from the table for space. Routing comparison questions around hop 2 (even using the gold question type) yields no gain (70.8\% vs.\ 70.9\% both@10), so no question-type classifier is needed. For the iterative dense baseline, sweeping $B \in \{1, 2, 3\} \times m \in \{5, \dots, 9\}$ peaks at $B = 1, m = 9$ (57.9\% both@10), with larger beams performing worse (57.2\% for $B = 2$; 57.4\% for $B = 3$), so the baseline was tuned too.
+    
+        % TODO (Jose): optional 1--2 sentences on the EmbQA-lite negative result + source file.
+    
+
+    
+    \subsection{Analysis}\label{sec:analysis}   % ~0.9 page | Jose | B5
+    % - where the gain is: bridge gained/lost vs comparison (tune 88/24 vs 12/13; DEV).
+    % - retrieval -> answer: of questions where hop 2 added the missing gold, how many became correct.
+    % - error split (hop2, DEV): retrieval miss / reader wrong with both gold present / boundary-format.
+    % - boundary errors: gold format inconsistent (qualifiers, middle names, dates); snap-to-title 45.0 -> 42.9;
+    %   lenient metric (fixed rule) for all settings, next to official EM/F1.
+    % - oracle gap: hop2 vs oracle -> what is left for retrieval vs the reader.
+    % - 2-3 case studies (gained / lost / boundary), one line each or a small table.
+    
+% ================================================================================
+\section{Conclusion}   % ~0.3 page | both
+% What we did, the main evidence (Dev numbers), what it means (cheap links beat a generic dense second hop),
+% future work: learned link scoring, comparison-specific handling, iterative hops > 2, answer normalisation.
+
+\section*{Limitations}   % short, counts toward the page limit (spec excludes only references)
+% hand-set cap and key rules; exact-match titles miss aliases; comparison questions unchanged; one 8B reader,
+% one prompt; EM penalises format; single Dev run (greedy, deterministic) -> uncertainty from bootstrap only.
+
+\section*{Use of Generative AI}   % required by the spec: extent + prompts (from the Plan doc's AI use log)
+% Model 2. Summarise: literature search, grammar, refactoring/bug fixes, and the declared code rows; prompts listed.
+
+\bibliography{custom}
+
+\end{document}

@@ -1,0 +1,282 @@
+{
+  "config": {
+    "hop1": "rrf_tune top 10",
+    "candidates": "forward (full+base+comma) + question + backward (full, cap 250)",
+    "prefilter": "Contriever (contriever-msmarco) dot product, top 50",
+    "cross_encoder": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "cross_encoder_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "max_parents": 3,
+    "best": "ce_A_m7",
+    "key_rules": "retrieval/graph.py (keys v2)"
+  },
+  "prefilter_recall": {
+    "5": {
+      "recall": 39.7,
+      "bridge_both10_ceiling": 67.1
+    },
+    "10": {
+      "recall": 50.6,
+      "bridge_both10_ceiling": 72.4
+    },
+    "20": {
+      "recall": 66.0,
+      "bridge_both10_ceiling": 79.8
+    },
+    "50": {
+      "recall": 78.4,
+      "bridge_both10_ceiling": 85.8
+    },
+    "100": {
+      "recall": 84.2,
+      "bridge_both10_ceiling": 88.5
+    },
+    "all": {
+      "recall": 87.5,
+      "bridge_both10_ceiling": 90.1
+    }
+  },
+  "rerank": [
+    {
+      "method": "contriever",
+      "recall@1": 11.4,
+      "recall@2": 21.3,
+      "recall@3": 28.1,
+      "recall@4": 33.8,
+      "recall@5": 39.7,
+      "recall@10": 50.6,
+      "recall@50": 78.4,
+      "median_rank": 5.0,
+      "s_per_q": 0.0
+    },
+    {
+      "method": "ce_A",
+      "recall@1": 28.1,
+      "recall@2": 40.0,
+      "recall@3": 48.1,
+      "recall@4": 51.9,
+      "recall@5": 55.1,
+      "recall@10": 66.0,
+      "recall@50": 78.4,
+      "median_rank": 2.0,
+      "s_per_q": 0.077
+    },
+    {
+      "method": "ce_B",
+      "recall@1": 19.7,
+      "recall@2": 27.5,
+      "recall@3": 34.5,
+      "recall@4": 40.0,
+      "recall@5": 44.2,
+      "recall@10": 56.9,
+      "recall@50": 78.4,
+      "median_rank": 4.0,
+      "s_per_q": 0.197
+    }
+  ],
+  "sweep": [
+    {
+      "config": "rrf",
+      "method": "-",
+      "m": 10,
+      "both@10": 56.8,
+      "bridge_both@10": 48.0,
+      "comparison_both@10": 92.0,
+      "any@10": 96.9,
+      "mean_gold@10": 1.54,
+      "both@50": 72.5,
+      "displaced_%": 0.0
+    },
+    {
+      "config": "contriever_m5",
+      "method": "contriever",
+      "m": 5,
+      "both@10": 61.5,
+      "bridge_both@10": 55.1,
+      "comparison_both@10": 87.0,
+      "any@10": 95.6,
+      "mean_gold@10": 1.57,
+      "both@50": 79.8,
+      "displaced_%": 14.1
+    },
+    {
+      "config": "contriever_m6",
+      "method": "contriever",
+      "m": 6,
+      "both@10": 63.8,
+      "bridge_both@10": 56.8,
+      "comparison_both@10": 92.0,
+      "any@10": 96.1,
+      "mean_gold@10": 1.6,
+      "both@50": 78.3,
+      "displaced_%": 9.0
+    },
+    {
+      "config": "contriever_m7",
+      "method": "contriever",
+      "m": 7,
+      "both@10": 63.0,
+      "bridge_both@10": 55.6,
+      "comparison_both@10": 92.5,
+      "any@10": 96.9,
+      "mean_gold@10": 1.6,
+      "both@50": 76.8,
+      "displaced_%": 6.6
+    },
+    {
+      "config": "contriever_m8",
+      "method": "contriever",
+      "m": 8,
+      "both@10": 62.5,
+      "bridge_both@10": 54.9,
+      "comparison_both@10": 93.0,
+      "any@10": 97.2,
+      "mean_gold@10": 1.6,
+      "both@50": 75.3,
+      "displaced_%": 4.0
+    },
+    {
+      "config": "contriever_m9",
+      "method": "contriever",
+      "m": 9,
+      "both@10": 60.3,
+      "bridge_both@10": 51.9,
+      "comparison_both@10": 94.0,
+      "any@10": 97.2,
+      "mean_gold@10": 1.57,
+      "both@50": 73.7,
+      "displaced_%": 2.0
+    },
+    {
+      "config": "ce_A_m5",
+      "method": "ce_A",
+      "m": 5,
+      "both@10": 67.1,
+      "bridge_both@10": 62.3,
+      "comparison_both@10": 86.5,
+      "any@10": 96.3,
+      "mean_gold@10": 1.63,
+      "both@50": 84.4,
+      "displaced_%": 14.1
+    },
+    {
+      "config": "ce_A_m6",
+      "method": "ce_A",
+      "m": 6,
+      "both@10": 70.5,
+      "bridge_both@10": 65.2,
+      "comparison_both@10": 91.5,
+      "any@10": 96.9,
+      "mean_gold@10": 1.67,
+      "both@50": 83.7,
+      "displaced_%": 9.0
+    },
+    {
+      "config": "ce_A_m7",
+      "method": "ce_A",
+      "m": 7,
+      "both@10": 70.9,
+      "bridge_both@10": 65.5,
+      "comparison_both@10": 92.5,
+      "any@10": 97.3,
+      "mean_gold@10": 1.68,
+      "both@50": 82.5,
+      "displaced_%": 6.6
+    },
+    {
+      "config": "ce_A_m8",
+      "method": "ce_A",
+      "m": 8,
+      "both@10": 69.9,
+      "bridge_both@10": 64.0,
+      "comparison_both@10": 93.5,
+      "any@10": 97.6,
+      "mean_gold@10": 1.68,
+      "both@50": 80.1,
+      "displaced_%": 4.0
+    },
+    {
+      "config": "ce_A_m9",
+      "method": "ce_A",
+      "m": 9,
+      "both@10": 66.9,
+      "bridge_both@10": 59.9,
+      "comparison_both@10": 95.0,
+      "any@10": 97.7,
+      "mean_gold@10": 1.65,
+      "both@50": 76.7,
+      "displaced_%": 2.0
+    },
+    {
+      "config": "ce_B_m5",
+      "method": "ce_B",
+      "m": 5,
+      "both@10": 62.5,
+      "bridge_both@10": 57.4,
+      "comparison_both@10": 83.0,
+      "any@10": 95.6,
+      "mean_gold@10": 1.58,
+      "both@50": 81.0,
+      "displaced_%": 14.1
+    },
+    {
+      "config": "ce_B_m6",
+      "method": "ce_B",
+      "m": 6,
+      "both@10": 65.3,
+      "bridge_both@10": 59.5,
+      "comparison_both@10": 88.5,
+      "any@10": 96.4,
+      "mean_gold@10": 1.62,
+      "both@50": 79.8,
+      "displaced_%": 9.0
+    },
+    {
+      "config": "ce_B_m7",
+      "method": "ce_B",
+      "m": 7,
+      "both@10": 65.0,
+      "bridge_both@10": 58.9,
+      "comparison_both@10": 89.5,
+      "any@10": 96.9,
+      "mean_gold@10": 1.62,
+      "both@50": 78.5,
+      "displaced_%": 6.6
+    },
+    {
+      "config": "ce_B_m8",
+      "method": "ce_B",
+      "m": 8,
+      "both@10": 64.2,
+      "bridge_both@10": 57.9,
+      "comparison_both@10": 89.5,
+      "any@10": 97.4,
+      "mean_gold@10": 1.62,
+      "both@50": 77.1,
+      "displaced_%": 4.0
+    },
+    {
+      "config": "ce_B_m9",
+      "method": "ce_B",
+      "m": 9,
+      "both@10": 62.8,
+      "bridge_both@10": 55.9,
+      "comparison_both@10": 90.5,
+      "any@10": 97.4,
+      "mean_gold@10": 1.6,
+      "both@50": 75.2,
+      "displaced_%": 2.0
+    }
+  ],
+  "routing_gold_type": {
+    "config": "ce_A_m7+route_gold_type",
+    "method": "ce_A",
+    "m": 7,
+    "both@10": 70.8,
+    "bridge_both@10": 65.5,
+    "comparison_both@10": 92.0,
+    "any@10": 97.3,
+    "mean_gold@10": 1.68,
+    "both@50": 82.5,
+    "displaced_%": 5.4
+  }
+}

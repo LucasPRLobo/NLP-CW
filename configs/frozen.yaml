@@ -1,0 +1,53 @@
+# Frozen system settings (fixed on 11 Dec 2026, chosen on train slices only; Dev never used for a decision).
+# Model names and revisions pinned in the code are repeated here so a run's config records them.
+
+corpus:
+  path: data/corpus/pooled_corpus.parquet   # pooled HotpotQA retrieval corpus, 509,315 paragraphs
+  n_paragraphs: 509315
+  pid: "sha1(title + '\\x1f' + text)[:16]"
+
+bm25:                      # retrieval/sparse.py
+  text: "html.unescape(title) + ' ' + text"
+  stopwords: en
+  stemmer: english
+  k1: 1.5
+  b: 0.75
+  method: lucene
+
+contriever:                # retrieval/dense.py
+  model: facebook/contriever-msmarco
+  pooling: mean
+  max_length: 256
+  similarity: dot product
+  chunk: 100               # questions per matrix product when searching
+
+hop1:
+  retrieve_k: 60           # retrieve a few extra so keep_k remain after collapsing duplicate titles
+  keep_k: 50
+  rrf_k: 60
+
+hop2:                      # retrieval/hop2.py
+  forward_kinds: [full, base, comma]
+  backward_cap: 250        # skip backward links of top-10 paragraphs with in-degree > 250
+  k_prefilter: 50          # Contriever top-K candidates rescored by the cross-encoder
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  cross_encoder_revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+  ce_max_length: 512
+  ce_batch_size: 64
+  pairs: plain             # (question, title + text); chain pairs were worse on tune
+  m: 7                     # final top 10 = RRF top 7 + cross-encoder top 3
+  keep_k: 50
+
+reader:                    # reader/reader.py
+  model: unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit
+  revision: f15c379fb32bb402fa06a7ae9aecb1febf4b79ec
+  prompt: v2
+  top_k: 10
+  decoding: {do_sample: false, max_new_tokens: 32}
+
+iterative_baseline:        # retrieval/iterative.py, scripts/iterative.py (baseline only, not in the system)
+  query: "question + ' ' + title + ' ' + text of each of the top-B RRF paragraphs (Contriever)"
+  aggregation: max dot product over the B queries
+  merge: same as hop 2 (retrieval.hop2.merge)
+  beams: 1                 # chosen on tune from {1, 2, 3}
+  m: 9                     # chosen on tune from {5..9}

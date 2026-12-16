@@ -1,0 +1,6 @@
+                                 setting     n     EM     F1  bridge_EM  bridge_F1  comparison_EM  comparison_F1   s/q
+run                                                                                                                   
+20261211_dev_closed_book_v2  closed_book  7405  19.72  26.31      12.05      18.72          50.24          56.54  0.58
+20261211_dev_rrf_top10_v2      rrf_top10  7405  39.23  50.35      34.76      46.68          57.03          65.00  1.17
+20261211_dev_hop2_top10_v2    hop2_top10  7405  43.67  55.85      40.33      53.52          56.96          65.16  1.17
+20261211_dev_oracle_v2            oracle  7405  61.86  76.34      61.39      77.57          63.75          71.42  0.68
