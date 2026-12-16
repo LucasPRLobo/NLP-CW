@@ -121,7 +121,7 @@
 
 % ======================================================================================
 \begin{abstract}
-We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retrieve-then-read method, combining evidence from multiple documents and providing only these as context to a large language model. Testing on a pooled corpus of 509,315 paragraphs, hop-1 retrieval found both gold paragraphs for 92.0\% of comparison questions on our tune slice, but only 48.0\% of bridge questions. Hop-1 retrieval cannot fetch paragraphs related to a bridge entity that is not mentioned in the question. We provide a method that creates title-mention links and a cross-encoder reranking of the paragraphs linked from the hop-1 top 10, which requires no training and no LLM calls. This method increased exact match (EM) from 39.2 to 43.7 compared to an RRF approach, and by +3.0 against a tuned iterative dense baseline. These gains come mainly from correctly answering bridge questions that the other methods answered incorrectly.
+We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retrieve-then-read method, combining evidence from multiple documents and providing only these as context to a large language model. On a pooled corpus of 509,315 paragraphs, hop-1 retrieval found both gold paragraphs for 92.0\% of comparison questions on our tune slice, but only 48.0\% of bridge questions. Hop-1 retrieval cannot fetch paragraphs related to a bridge entity that is not mentioned in the question. We provide a method that creates title-mention links and a cross-encoder reranking of the paragraphs linked from the hop-1 top 10, which requires no training and no LLM calls. This method increased exact match (EM) from 39.2 to 43.7 compared to an RRF approach, and by +3.0 against a tuned iterative dense baseline. These gains come mainly from correctly answering bridge questions that the other methods answered incorrectly.
 \end{abstract}
 
 % ======================================================================================
@@ -137,31 +137,25 @@ We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retri
 
     Our contributions are:
 
-    \begin{itemize}
+    \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
         \item \textbf{Title-mention second hop:} A training-free retrieval step that reconstructs links in a hyperlink-free corpus using forward, question, and capped backward mentions.
 
         \item \textbf{Controlled evaluation:} A fair comparison holding the reader and 10-paragraph budget constant across settings, including a tuned iterative dense baseline, with Dev evaluated once.
 
-        \item \textbf{Error analysis:} A breakdown showing that gains are isolated to bridge questions and that remaining errors are primarily reader and format-side. \textbf{[NEED TO CHECK WITH ANALYSIS]} % Jose: does the error split support "primarily"? Remove the marker before submitting.
+        \item \textbf{Error analysis:} A breakdown showing that the gain comes from questions where hop 2 completes the gold pair, and that 45\% of the remaining errors still lack a gold paragraph.
     \end{itemize}
 
 
 % ======================================================================================
-\section{Literature Review}   % ~0.8 page | Jose | rubric C (literature & attribution), A2 framing
-% End every paragraph with how OUR work differs.
-% P1 Retrieve-then-read and retrievers: RAG \cite{lewis2020retrieval}, BM25 \cite{robertson2009probabilistic},
-%    DPR \cite{karpukhin-etal-2020-dense}, Contriever \cite{izacard2022contriever}, RRF [ADD cormack2009reciprocal].
-% P2 Multi-hop retrieval: MDR \cite{xiong2021answering}, Baleen \cite{khattab2021baleen}, IRCoT
-%    \cite{trivedi-etal-2023-interleaving}, Iter-RetGen \cite{shao2023iterretgen}; trained or LLM-driven second hops.
-%    -> ours: no training, no LLM call in retrieval; our iterative baseline is the zero-training MDR idea.
-% P3 Graph / link-based retrieval (CLOSEST WORK): graph retriever over Wikipedia hyperlinks \cite{asai2020learning},
-%    entity-centric \cite{godbole2019entity}, HippoRAG \cite{gutierrez2024hipporag,gutierrez2025rag}, HopRAG
-%    \cite{liu-etal-2025-hoprag}. -> ours: corpus has no hyperlinks and we build no KG with an LLM; links come
-%    from exact title mentions, cheap and deterministic.
-% P4 Rerankers: BERT reranking [ADD nogueira2019passage], MiniLM [ADD wang2020minilm], MS MARCO [ADD bajaj2016msmarco],
-%    sentence-transformers \cite{reimers-gurevych-2019-sentence}.
-% P5 LLM readers and context: lost in the middle \cite{liu-etal-2024-lost}; EmbQA \cite{hu-etal-2025-beyond}
-%    (the starting point we tried; see 4.x).
+\section{Literature Review}\label{sec:literature}
+
+    \paragraph{Retrieve-then-read} Retrieval-augmented systems ground a language model in retrieved text \cite{lewis2020retrieval}. First-stage retrievers are lexical, such as BM25 \cite{robertson2009probabilistic}, or dense, such as DPR \cite{karpukhin-etal-2020-dense} and Contriever \cite{izacard2022contriever}. They score a paragraph against the question alone, so a bridge paragraph that shares little text with it is ranked low. We keep this stage as hop 1.
+
+    \paragraph{Multi-hop retrieval} Multi-hop retrievers condition each step on what was already found. GoldEn Retriever generates a new query from the retrieved context \cite{qi-etal-2019-answering}, MDR encodes the question together with the previous passage \cite{xiong2021answering}, and Baleen condenses the passages between hops \cite{khattab2021baleen}; all three are trained for this. IRCoT \cite{trivedi-etal-2023-interleaving} and Iter-RetGen \cite{shao2023iterretgen} instead call an LLM at each step. Our second hop needs neither. Our iterative dense baseline uses MDR's query, but with an encoder not trained for multi-hop retrieval.
+
+    \paragraph{Links between paragraphs} \citet{asai2020learning} train a retriever over Wikipedia hyperlinks, and \citet{godbole2019entity} link entities in first-hop paragraphs to their own paragraphs and score the chains with a trained reranker. Without hyperlinks, HippoRAG \cite{gutierrez2024hipporag} and HopRAG \cite{liu-etal-2025-hoprag} build a graph with an LLM, and LinearRAG with lightweight entity extraction \cite{zhuang-etal-2026-linearrag}. Closest to us, NeuroGraphDB (a software project, not peer-reviewed) already uses title mentions as edges and spreads activation over them \cite{neurographdb-2026}, so we do not claim such edges as new. Our contribution is to combine forward, question and capped backward mentions with a cross-encoder that fills only three of the reader's ten slots, and to measure the effect on answers against a tuned second-hop baseline.
+
+    \paragraph{Reranking and reading} Cross-encoders are accurate but slow, so they rerank a short list \cite{nogueira2019passage}; we use one without fine-tuning. LLMs use the middle of a long input less well \cite{liu-etal-2024-lost}, and irrelevant passages can lower accuracy \cite{yoran2024making}, so hop 2 replaces paragraphs rather than adding them. EmbQA \cite{hu-etal-2025-beyond}, our starting point, refines the query with the reader's candidate answers and returns the lowest-entropy one (Section~\ref{sec:ablations}). Exact match underestimates LLM readers, whose correct answers are often worded differently from the gold answer \cite{kamalloo-etal-2023-evaluating,adlakha-etal-2024-evaluating}, so we analyse format errors separately.
 
 % ======================================================================================
 \section{Methodology}\label{sec:methodology}
@@ -308,7 +302,7 @@ We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retri
 
         First, we prefilter $C(q)$ by ranking candidates according to their Contriever dot product with the question, reusing the stored paragraph vectors so that no new encoding is required. Because the cross-encoder is the most expensive step of hop 2, we keep only the top $K = 50$ candidates; this still retains the missing gold paragraph for 78.4\% of the one-gold questions, out of the 87.5\% reachable (Table~\ref{tab:ablations}b).
 
-        Next, we score each $(\text{question}, \text{title} + \text{text})$ pair with \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2} \cite{wang2020minilm,bajaj2016msmarco,nogueira2019passage} and sort by score to form $R_2(q)$. This reranking places the missing gold paragraph first for 28.1\% of these questions, compared to 11.4\% with Contriever alone.
+        Next, we score each pair of question and paragraph (title plus text) with \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2} \cite{wang2020minilm,bajaj2016msmarco,nogueira2019passage} and sort by score to form $R_2(q)$. This reranking places the missing gold paragraph first for 28.1\% of these questions, compared to 11.4\% with Contriever alone.
 
         The merged ranking takes the top $m = 7$ paragraphs of $R_1(q)$, then paragraphs from $R_2(q)$ until 10 distinct titles are reached, then the remainder of $R_1(q)$, followed by the remainder of $R_2(q)$, up to 50 paragraphs.
         The reader still receives exactly 10 paragraphs (the same budget as the RRF baseline), with hop 2 filling only the final 3 slots. We chose $m = 7$ on the tune slice (Table~\ref{tab:ablations}c).
@@ -332,7 +326,7 @@ We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retri
 
     \textbf{Answers:} Exact Match (EM) and F1 from the official HotpotQA evaluation script \cite{yang-etal-2018-hotpotqa}, which normalises case, punctuation, and articles. \textbf{Retrieval:} both@$k$, the percentage of questions with both gold paragraphs in the top $k$, matched by title. \textbf{Significance:} a paired bootstrap 95\% CI (10,000 resamples with replacement, seed 0) and an exact McNemar test (a binomial test on the questions where the two systems disagree), both on the same questions. Differences are computed from unrounded scores.
     
-    We compare five reader settings: closed book, RRF top 10, Iter.\ dense top 10, hop 2 top 10, and oracle (the 2 gold paragraphs). All settings use the same reader, prompt v2, and greedy decoding. Experiments run on a single RTX 4070 laptop GPU (8\,GB): on Dev, the reader takes about 1.2\,s per question with 10 paragraphs, hop-2 candidate lookup plus cross-encoder reranking adds about 0.04\,s per question, and each Dev setting takes roughly 2.4 hours. Every stage is a script reading one frozen configuration with pinned model revisions; the numbers in Tables~\ref{tab:main} and~\ref{tab:retrieval} are produced from the saved predictions (\texttt{results/runs/}) by \texttt{scripts/evaluate.py} (summaries in \texttt{results/dev\_summary/}), and those in Table~\ref{tab:ablations} come from \texttt{results/graph/}.
+    We compare five reader settings: closed book, RRF top 10, Iter.\ dense top 10, hop 2 top 10, and oracle (the 2 gold paragraphs). All settings use the same reader, prompt v2, and greedy decoding. Experiments run on a single RTX 4070 laptop GPU (8\,GB): on Dev, the reader takes about 1.2\,s per question with 10 paragraphs, hop-2 candidate lookup plus cross-encoder reranking adds about 0.04\,s per question, and each Dev setting takes roughly 2.4 hours. Every stage is a script reading one frozen configuration with pinned model revisions; the numbers in Tables~\ref{tab:main} and~\ref{tab:retrieval} are produced from the saved predictions (\texttt{results/runs/}) by \texttt{scripts/evaluate.py} (summaries in \texttt{results/dev\_summary/}), and those in Table~\ref{tab:ablations} come from \texttt{results/graph/} and \texttt{results/retrieval/}.
 
         
     \subsection{Main results}
@@ -364,10 +358,10 @@ We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retri
         Hop 2 increases overall EM and F1 over RRF (Table~\ref{tab:main}; EM 39.2 $\rightarrow$ 43.7, +4.4 points, 95\% CI [+3.6, +5.3]; F1 50.4 $\rightarrow$ 55.9). The entire gain comes from bridge questions, which improve by +5.6 EM (34.8 $\rightarrow$ 40.3; 95\% CI [+4.6, +6.5]) and +6.8 F1 (46.7 $\rightarrow$ 53.5). Comparison questions are unchanged at $-0.1$ EM (95\% CI [$-1.8$, +1.7]), with 85 questions gained and 86 lost ($p = 1$).
         
         
-        Hop 2 fixes 660 questions that RRF got wrong but breaks 331 that RRF answered correctly, likely by swapping out a useful hop-1 paragraph (a hop-1 gold paragraph is pushed out of the top 10 for 6.2\% of Dev questions). Under McNemar's test, this split gives $p < 10^{-25}$ ($p < 10^{-30}$ on bridge questions alone).
+        Hop 2 fixes 660 questions that RRF got wrong but breaks 331 that RRF answered correctly; Section~\ref{sec:analysis} shows that about a third of these lost a gold paragraph (a hop-1 gold paragraph is pushed out of the top 10 for 6.2\% of Dev questions). Under McNemar's test, this split gives $p < 10^{-25}$ ($p < 10^{-30}$ on bridge questions alone).
         
         % ----------------------------------------------- P3
-        Without retrieval, the closed-book baseline reaches only 19.7 EM (though comparison questions still score 50.2 EM, since their answer is either yes/no or one of the two entities named in the question). Supplying the 2 gold paragraphs (Oracle) yields 61.9 EM, setting the ceiling for this reader. Hop 2 closes roughly 20\% of the gap between RRF and the oracle; Section~\ref{sec:analysis} examines the remaining gap. % TODO: match Jose's Analysis label
+        Without retrieval, the closed-book baseline reaches only 19.7 EM (though comparison questions still score 50.2 EM, since their answer is either yes/no or one of the two entities named in the question). Supplying the 2 gold paragraphs (Oracle) yields 61.9 EM, setting the ceiling for this reader. Hop 2 closes roughly 20\% of the gap between RRF and the oracle; Section~\ref{sec:analysis} examines the remaining gap.
         
         % ----------------------------------------------- Table 2: retrieval (+ P4)
         \begin{table}[t]
@@ -383,18 +377,18 @@ We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retri
             Contriever           & 46.8 & 36.2 & 89.0 & 62.1 \\
             RRF (hop 1)          & 55.4 & 46.7 & 89.8 & 72.1 \\
             \midrule
-            + iterative dense    & 58.1 & 50.2 & 89.9 & 73.7 \\
-            + hop 2 (ours)       & \textbf{69.1} & \textbf{63.0} & \textbf{93.0} & \textbf{80.2} \\
+            + iterative dense    & 58.1 & 50.2 & 89.8 & 73.7 \\
+            + hop 2 (ours)       & \textbf{69.0} & \textbf{63.0} & \textbf{93.0} & \textbf{80.2} \\
             \bottomrule
           \end{tabular}
           \caption{Retrieval on Dev (both@$k$). Both second-hop methods start from the same RRF list and use the same merge rule (hop 2: $m = 7$; iterative dense: $B = 1$, $m = 9$, both fixed on tune).}
           \label{tab:retrieval}
         \end{table}
         
-        Table~\ref{tab:retrieval} shows that the end-to-end EM gain is driven by retrieval: adding hop 2 raises both@10 from 55.4\% to 69.1\% overall, with bridge questions jumping from 46.7\% to 63.0\%. By contrast, the iterative dense baseline reaches only 58.1\% both@10. End-to-end EM mirrors this gap (Table~\ref{tab:main}): the iterative dense baseline reaches 40.6 EM, a modest +1.4-point gain over RRF (95\% CI [+0.8, +2.0], McNemar $p = 5 \times 10^{-6}$; bridge +1.7). Hop 2 adds a further +3.0 EM over iterative dense (95\% CI [+2.2, +3.8]; bridge +3.9 [+2.9, +4.8], $p < 10^{-12}$), roughly three times the gain of the generic second dense hop.
+        Table~\ref{tab:retrieval} shows that the end-to-end EM gain is driven by retrieval: adding hop 2 raises both@10 from 55.4\% to 69.0\% overall, with bridge questions jumping from 46.7\% to 63.0\%. By contrast, the iterative dense baseline reaches only 58.1\% both@10. End-to-end EM mirrors this gap (Table~\ref{tab:main}): the iterative dense baseline reaches 40.6 EM, a modest +1.4-point gain over RRF (95\% CI [+0.8, +2.0], McNemar $p = 5 \times 10^{-6}$; bridge +1.7). Hop 2 adds a further +3.0 EM over iterative dense (95\% CI [+2.2, +3.8]; bridge +3.9 [+2.9, +4.8], $p < 10^{-12}$), roughly three times the gain of the generic second dense hop.
         
         % ----------------------------------------------- P5
-        Finally, the results are consistent between tune and Dev: both@10 moves from 70.9\% on tune to 69.1\% on Dev, and the EM gain over RRF moves from +6.3 to +4.4 points, which lies within the tune 95\% CI of [+4.0, +8.6].
+        Finally, the results are consistent between tune and Dev: both@10 moves from 70.9\% on tune to 69.0\% on Dev, and the EM gain over RRF moves from +6.3 to +4.4 points, which lies within the tune 95\% CI of [+4.0, +8.6].
 
     \subsection{Ablations (tune)}\label{sec:ablations}
     
@@ -462,30 +456,82 @@ We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retri
     
         Two further checks on tune are omitted from the table for space. Routing comparison questions around hop 2 (even using the gold question type) yields no gain (70.8\% vs.\ 70.9\% both@10), so no question-type classifier is needed. For the iterative dense baseline, sweeping $B \in \{1, 2, 3\} \times m \in \{5, \dots, 9\}$ peaks at $B = 1, m = 9$ (57.9\% both@10), with larger beams performing worse (57.2\% for $B = 2$; 57.4\% for $B = 3$), so the baseline was tuned too.
     
-        % TODO (Jose): optional 1--2 sentences on the EmbQA-lite negative result + source file.
-    
+        Finally, we tested EmbQA-lite, a reduced version of EmbQA \cite{hu-etal-2025-beyond} without its exploratory embedding, on the pilot slice (200 questions, BM25 first stage). Its trained query refiner raised both@10 from 41.0\% to 55.5\%, but simply summing the question and candidate embeddings also gave 55.5\%, and Contriever reranking alone 52.5\%. With its answer selection, EM fell from 34.5 to 27.5 (95\% CI of the change [$-14.5$, +0.5]), so we kept neither part.
 
     
-    \subsection{Analysis}\label{sec:analysis}   % ~0.9 page | Jose | B5
-    % - where the gain is: bridge gained/lost vs comparison (tune 88/24 vs 12/13; DEV).
-    % - retrieval -> answer: of questions where hop 2 added the missing gold, how many became correct.
-    % - error split (hop2, DEV): retrieval miss / reader wrong with both gold present / boundary-format.
-    % - boundary errors: gold format inconsistent (qualifiers, middle names, dates); snap-to-title 45.0 -> 42.9;
-    %   lenient metric (fixed rule) for all settings, next to official EM/F1.
-    % - oracle gap: hop2 vs oracle -> what is left for retrieval vs the reader.
-    % - 2-3 case studies (gained / lost / boundary), one line each or a small table.
-    
+    \subsection{Analysis}\label{sec:analysis}
+
+        \begin{table}[t]
+          \centering\small
+          \setlength{\tabcolsep}{3.5pt}
+          \begin{tabular}{@{}lrccr@{}}
+            \toprule
+            Gold in the top 10 & $n$ & RRF & Hop 2 & $\Delta$ \\
+            \midrule
+            Pair completed            & 1{,}400 & 23.4 & \textbf{52.6} & $+5.51$ \\
+            One added, pair incomplete & 71     & 8.5  & 23.9 & $+0.15$ \\
+            Both already there        & 3{,}713 & 55.6 & 56.0 & $+0.20$ \\
+            Incomplete, unchanged     & 1{,}802 & 15.6 & 15.6 & $0.00$ \\
+            Gold paragraph lost       & 419     & 53.7 & 28.6 & $-1.42$ \\
+            \midrule
+            All                       & 7{,}405 & 39.2 & 43.7 & $+4.44$ \\
+            \bottomrule
+          \end{tabular}
+          \caption{Dev EM by change in the gold paragraphs in the top 10. $\Delta$ = points of overall EM.}
+          \label{tab:transition}
+        \end{table}
+
+        \paragraph{Where the gain comes from} The gain comes almost entirely from the 1,400 questions where hop 2 completes the gold pair (Table~\ref{tab:transition}; all figures here come from \texttt{scripts/analyse\_dev.py}). When both gold paragraphs were already there, replacing the last three paragraphs barely changes EM (55.6 vs.\ 56.0). So answers improve because the missing paragraph is found, not because the context is better in general. Of the 331 questions hop 2 breaks, 115 lost a gold paragraph. In another 190 the number of gold paragraphs did not change and the reader reacted to the other paragraphs, but 205 questions were fixed in the same way.
+
+        \begin{table}[t]
+          \centering\small
+          \setlength{\tabcolsep}{4pt}
+          \begin{tabular}{@{}lccc@{}}
+            \toprule
+            \% of hop-2 errors & All & Bridge & Comp. \\
+            \midrule
+            Gold paragraph missing         & 44.9 & 51.8 & 7.0 \\
+            Both present, boundary error   & 18.3 & 18.8 & 15.9 \\
+            Both present, other error      & 36.8 & 29.5 & 77.0 \\
+            \midrule
+            Oracle also wrong              & 61.8 & 60.0 & 71.6 \\
+            Number of errors               & 4{,}171 & 3{,}531 & 640 \\
+            \bottomrule
+          \end{tabular}
+          \caption{Hop-2 errors on Dev. Boundary error: the prediction contains the gold answer or is contained in it.}
+          \label{tab:errors}
+        \end{table}
+
+        \paragraph{Remaining errors} On bridge questions, missing evidence is still the largest cause of error (Table~\ref{tab:errors}). For 63.8\% of the 2,292 questions that lack a gold paragraph, it is not in the merged top 50 either, so better ranking alone would not recover it. Comparison errors are mostly reader errors. The reader answers ``yes'' to 63.8\% of the yes/no questions, against 49.1\% in the gold answers, and reaches only 48.9 EM on the other comparison questions. Hop 2 is 18.2 EM below the oracle: 13.1 points come from questions with a missing gold paragraph, and 5.1 from questions where the reader has both but also eight others. The oracle fails on 61.8\% of hop 2's errors too, so perfect retrieval would not fix most of them with this reader.
+
+        \paragraph{Answer format} Boundary errors make up 22.7\% of hop-2 errors (674 too short, 271 too long). Counting them as correct gives a lenient EM of 50.6 for RRF, 52.3 for iterative dense, 56.4 for hop 2 and 78.7 for the oracle. This is an upper bound, since some of these answers are incomplete, but the gain over RRF remains (+5.9, 95\% CI [+4.9, +6.8]). On tune, replacing answers with the matching gold-paragraph title lowered EM from 45.0 to 42.9, because the gold answer is often the shorter form. Table~\ref{tab:cases} gives one example of each outcome.
+
+        \begin{table}[t]
+          \centering\small
+          \begin{tabular}{@{}p{0.97\columnwidth}@{}}
+            \toprule
+            \textbf{Fixed.} The Reverend Jesse Bushyhead was a member of a Cherokee faction led by a chief born in what year? Hop 2 adds \textit{John Ross (Cherokee chief)}: 1796 $\rightarrow$ \textbf{1790}. \\
+            \midrule
+            \textbf{Broken.} James Cromwell stars in which movie that chronicles the life of Thoroughbred race horse? Hop 2 pushes out \textit{Secretariat (film)}, RRF rank 10: \textbf{Secretariat} $\rightarrow$ None. \\
+            \midrule
+            \textbf{Reader.} [A novel by] Herman Melville, that was published in what year? Hop 2 adds \textit{Moby-Dick}, but the answer stays 1846; oracle: \textbf{1851}. \\
+            \midrule
+            \textbf{Boundary.} Which star of the 1986 movie ``Castaway'' was an owner of a Panther De Ville? Oliver Reed; gold: \textbf{Robert Oliver Reed}. \\
+            \bottomrule
+          \end{tabular}
+          \caption{Dev cases (RRF $\rightarrow$ hop 2; gold in bold; third question shortened).}
+          \label{tab:cases}
+        \end{table}
+
 % ================================================================================
-\section{Conclusion}   % ~0.3 page | both
-% What we did, the main evidence (Dev numbers), what it means (cheap links beat a generic dense second hop),
-% future work: learned link scoring, comparison-specific handling, iterative hops > 2, answer normalisation.
+\section{Conclusion}\label{sec:conclusion}
 
-\section*{Limitations}   % short, counts toward the page limit (spec excludes only references)
-% hand-set cap and key rules; exact-match titles miss aliases; comparison questions unchanged; one 8B reader,
-% one prompt; EM penalises format; single Dev run (greedy, deterministic) -> uncertainty from bootstrap only.
+    Title-mention links recover missing bridge paragraphs without training or LLM calls, and this improves answers when the reader still receives ten paragraphs. On our pooled HotpotQA retrieval corpus, hop 2 raises both@10 on Dev from 55.4\% to 69.0\% and EM from 39.2 to 43.7, while a tuned iterative dense second hop reaches 40.6. The gain comes from bridge questions; comparison questions do not change. Missing paragraphs account for most of the remaining gap to the oracle, so the next step is wider link coverage, with title aliases and a learned link scorer. Comparison questions need a better reader instead.
 
-\section*{Use of Generative AI}   % required by the spec: extent + prompts (from the Plan doc's AI use log)
-% Model 2. Summarise: literature search, grammar, refactoring/bug fixes, and the declared code rows; prompts listed.
+\section*{Limitations}
+
+    Exact title matching misses aliases, and the corpus favours our method: every paragraph has an informative title, and HotpotQA bridge questions were written from hyperlinked Wikipedia paragraphs \cite{yang-etal-2018-hotpotqa}, so gains may be smaller on other text. Our corpus contains the gold paragraphs of every question, so scores are not comparable with the fullwiki setting. We used one 8B reader and one greedy run per setting, so our confidence intervals reflect the sample of questions only. Our lenient EM was not checked by human judges.
+
 
 \bibliography{custom}
 

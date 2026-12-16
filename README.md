@@ -1,5 +1,5 @@
 # 6CCSANLP Coursework - Title-Mention Links for Multi-Hop Open QA over a Pooled HotpotQA Corpus
-ok lets use
+
 **Project Summary**: We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retrieve-then-read method, combining evidence from multiple documents and providing only these as context to a large language model. On a pooled corpus of 509,315 paragraphs, hop-1 retrieval found both gold paragraphs for 92.0% of comparison questions on our tune slice, but only 48.0% of bridge questions. Hop-1 retrieval cannot fetch paragraphs related to a bridge entity that is not mentioned in the question. We provide a method that creates title-mention links and a cross-encoder reranking of the paragraphs linked from the hop-1 top 10, which requires no training and no LLM calls. This method increased exact match (EM) from 39.2 to 43.7 compared to an RRF approach, and by +3.0 against a tuned iterative dense baseline. These gains come mainly from correctly answering bridge questions that the other methods answered incorrectly.
 
 ## Team Members
@@ -99,8 +99,9 @@ notebooks/           development and analysis notebooks, numbered by stage (00_s
 eval/                official HotpotQA scorer (unmodified) + evaluation.py (our scoring functions)
 prompts/             reader prompt templates (v1, v2; v2 is the final one)
 data/                corpus, indices and retrieval runs (local, git-ignored; rebuilt by the scripts, see How to Run)
-results/             computed statistics, gold files, retrieval results, reader runs (runs/) and Dev summaries (dev_summary/)
+results/             computed statistics, gold files, retrieval results, reader runs (runs/), Dev summaries (dev_summary/) and error analysis (analysis/)
 splits/              frozen train-question slices (IDs) + manifest
+report/              LaTeX source of the report (main.tex, custom.bib; compiled on Overleaf with the ACL style files)
 requirements.txt     direct dependencies
 requirements.lock    exact versions used
 ```
@@ -151,6 +152,7 @@ The frozen pipeline runs from `scripts/` (settings in `configs/frozen.yaml`). Ac
 | 6b. baseline (optional) | `python scripts/iterative.py --slice tune` (sweep), then `--slice dev --beams 1 --m 9` | `data/runs/iter_<slice>.json`, `results/retrieval/iterative_<slice>.json` | a few min (GPU for query encoding) |
 | 7. reader | `python scripts/read.py --slice dev --setting hop2_top10 rrf_top10 iter_top10 closed_book oracle` (`iter_top10` needs step 6b) | `results/runs/<date>_dev_<setting>_v2/` | ~2.5 h per setting (GPU) |
 | 8. evaluation | `python scripts/evaluate.py table results/runs/*_dev_*` and `python scripts/evaluate.py compare <rrf run> <hop2 run>` | printed / `--out` JSON | seconds |
+| 9. error analysis | `python scripts/analyse_dev.py` (reads the saved Dev runs in `results/`; no GPU or `data/` needed) | `results/analysis/dev_error_analysis.json` | seconds |
 
 Notes:
 
