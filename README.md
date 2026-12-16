@@ -1,6 +1,6 @@
-# 6CCSANLP Coursework - TITLE
+# 6CCSANLP Coursework - Title-Mention Links for Multi-Hop Open QA over a Pooled HotpotQA Corpus
 
-**Project Summary**: *Include one paragraph summary*
+**Project Summary**: We tackle the open-domain multi-hop QA task on the HotpotQA dataset with a retrieve-then-read method, combining evidence from multiple documents and providing only these as context to a large language model. On a pooled corpus of 509,315 paragraphs, hop-1 retrieval found both gold paragraphs for 92.0% of comparison questions on our tune slice, but only 48.0% of bridge questions. Hop-1 retrieval cannot fetch paragraphs related to a bridge entity that is not mentioned in the question. We provide a method that creates title-mention links and a cross-encoder reranking of the paragraphs linked from the hop-1 top 10, which requires no training and no LLM calls. This method increased exact match (EM) from 39.2 to 43.7 compared to an RRF approach, and by +3.0 against a tuned iterative dense baseline. These gains come mainly from correctly answering bridge questions that the other methods answered incorrectly.
 
 ## Team Members
 
